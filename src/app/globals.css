@@ -854,6 +854,71 @@ html:has(.workspace)::-webkit-scrollbar,
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.card-priority {
+  flex-shrink: 0;
+  margin: 11px 2px 0 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.card-priority-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 34px;
+  margin-top: 5px;
+  padding: 0 5px;
+  background: var(--badge);
+  color: var(--ink);
+}
+.card-priority-control select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.card-priority-control select:disabled {
+  cursor: wait;
+}
+.card-priority-control:has(select:focus-visible) {
+  outline: 3px solid #91b3ff;
+  outline-offset: 1px;
+}
+.card-priority[data-priority="p1"] {
+  color: #a4262c;
+  background: #fce8eb;
+}
+.card-priority[data-priority="p2"] {
+  color: #805211;
+  background: #fef0d1;
+}
+.card-priority[data-priority="p3"] {
+  color: #2853ab;
+  background: #e8efff;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.card-tag {
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--column);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 .card-meta {
   display: flex;
   align-items: center;
@@ -1219,6 +1284,19 @@ html:has(.workspace)::-webkit-scrollbar,
 }
 .detail-notes select {
   font-size: 12px;
+}
+.detail-notes input {
+  min-width: 0;
+  font-size: 16px;
+}
+.detail-tags-label {
+  margin-top: 12px;
+}
+.detail-tags-help {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 6px 0 16px;
 }
 .classification {
   font-size: 10px;
@@ -1653,6 +1731,18 @@ html:has(.workspace)::-webkit-scrollbar,
   --blue-light: #1a2946;
   --action: #3564c9;
   color-scheme: dark;
+}
+:root[data-theme="dark"] .card-priority[data-priority="p1"] {
+  color: #ffb2ba;
+  background: #42242d;
+}
+:root[data-theme="dark"] .card-priority[data-priority="p2"] {
+  color: #f9ce85;
+  background: #3b301d;
+}
+:root[data-theme="dark"] .card-priority[data-priority="p3"] {
+  color: #b0c8ff;
+  background: #203356;
 }
 .theme-toggle {
   display: inline-flex;

@@ -26,6 +26,36 @@ export const descriptions: Record<Status, string> = {
   archive: "封存",
 };
 
+export const priorities = ["p1", "p2", "p3"] as const;
+export type Priority = (typeof priorities)[number];
+export const priorityLabels: Record<Priority, string> = {
+  p1: "P1 高",
+  p2: "P2 中",
+  p3: "P3 低",
+};
+export const prioritySchema = z.enum(priorities).nullable();
+export const maxTags = 8;
+export const maxTagLength = 24;
+export const tagsSchema = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(1, "標籤不可空白")
+      .max(maxTagLength, `每個標籤最多 ${maxTagLength} 字`)
+      .regex(/^[^,，、\p{Cc}]+$/u, "標籤不可包含分隔符號或控制字元"),
+  )
+  .max(maxTags, `最多 ${maxTags} 個標籤`)
+  .transform((tags) => {
+    const seen = new Set<string>();
+    return tags.filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  });
+
 export const githubRepoSchema = z.object({
   id: z.number().int(),
   name: z.string(),
@@ -56,6 +86,8 @@ export type Card = {
   language: string | null;
   status: Status;
   notes: string;
+  priority: Priority | null;
+  tags: string[];
   reason: string;
   source: "auto" | "manual";
   position: number;
@@ -84,6 +116,8 @@ export const editSchema = z
   .object({
     status: z.enum(statuses).optional(),
     notes: z.string().max(20000).optional(),
+    priority: prioritySchema.optional(),
+    tags: tagsSchema.optional(),
     position: z.number().min(-1e12).max(1e12).optional(),
     version: z.number().int().min(0),
   })
@@ -92,9 +126,13 @@ export const editSchema = z
     (v) =>
       v.status !== undefined ||
       v.notes !== undefined ||
+      v.priority !== undefined ||
+      v.tags !== undefined ||
       v.position !== undefined,
-    "至少提供狀態、備註或排序位置",
+    "至少提供狀態、備註、優先級、標籤或排序位置",
   );
+export type CardEdit = z.infer<typeof editSchema>;
+export type CardChanges = Omit<CardEdit, "version">;
 
 export function classify(
   repo: Repository,

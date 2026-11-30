@@ -36,6 +36,8 @@ export const demoCards: Card[] = [
               ? "archive"
               : "backlog",
   notes: "",
+  priority: id === "4" ? "p1" : null,
+  tags: id === "4" ? ["資料視覺化", "作品集"] : [],
   reason: "示範資料，可自由調整",
   source: "auto",
   position: Number(id),

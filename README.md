@@ -12,6 +12,7 @@
 - 使用卡片上方拖曳把手移動；鍵盤按 Space 拿起、方向鍵移動、Space 放下、Esc 取消。
 - 列出 GitHub App 可存取的所有 repositories，包含分頁與授權的 private repos。
 - 拖曳或下拉選單修改狀態，搜尋 repo、描述與備註，依語言和可見範圍篩選。
+- 在卡片標題旁或詳情設定優先級（P1 紅、P2 琥珀、P3 藍），在詳情編輯自訂標籤。看板可直接搜尋優先級與標籤。
 - 開啟卡片優先閱讀 `TODO.md`、`README.md`、`AGENTS.md`；搜尋根目錄、`docs/`、`.github/`，支援大小寫。
 - 獨立儲存每人的狀態、備註與欄內排序；同步保留手動修改，儲存失敗還原卡片。
 - Agent read / write token、90 天有效期、即時撤銷、OpenAPI、`llms.txt`、JSON 匯出。
@@ -94,6 +95,8 @@ Content-Type: application/json
 ```
 
 PATCH 也可提供 `position`（-1e12 到 1e12 的有限數值）；欄內依 position、fullName 遞增排序。插入兩張卡片之間時使用位置中點。
+
+`priority` 可設為 `"p1"`、`"p2"` 或 `"p3"`，傳 `null` 清除。傳入 `tags` 會取代整組標籤，傳 `[]` 清除。最多 8 個標籤，每個最多 24 字。同步會保留這兩個欄位。
 
 遇到 `409` 重新讀取卡片並合併修改。Agent token 不能建立其他 token，不能修改 repo。
 

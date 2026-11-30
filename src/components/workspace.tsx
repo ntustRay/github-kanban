@@ -21,7 +21,14 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { demoCards } from "@/lib/demo";
 import { jsonRequest } from "@/lib/http-client";
-import { type Card, type Status, statuses } from "@/lib/model";
+import {
+  type Card,
+  type CardChanges,
+  priorityLabels,
+  prioritySchema,
+  type Status,
+  statuses,
+} from "@/lib/model";
 import { AgentPanel } from "./agent-panel";
 import { Detail } from "./detail";
 import { Github } from "./github-icon";
@@ -39,6 +46,8 @@ const cardSchema = z.object({
   language: z.string().nullable(),
   status: z.enum(statuses),
   notes: z.string(),
+  priority: prioritySchema,
+  tags: z.array(z.string()),
   reason: z.string(),
   source: z.enum(["auto", "manual"]),
   position: z.number(),
@@ -135,10 +144,7 @@ export function Workspace({
       setSyncing(false);
     }
   }
-  async function save(
-    card: Card,
-    changes: { status?: Status; notes?: string; position?: number },
-  ) {
+  async function save(card: Card, changes: CardChanges) {
     if (pendingRef.current.has(card.repoId))
       throw new Error("此卡片仍在儲存中");
     pendingRef.current.add(card.repoId);
@@ -157,11 +163,8 @@ export function Workspace({
       let updated: Card;
       if (demo) {
         updated = {
-          ...card,
-          ...changes,
+          ...optimistic,
           version: card.version + 1,
-          source: "manual",
-          reason: "手動設定",
           updatedAt: new Date().toISOString(),
         };
       } else {
@@ -191,7 +194,14 @@ export function Workspace({
   }
   const filtered = cards.filter(
     (c) =>
-      `${c.fullName} ${c.description ?? ""} ${c.notes}`
+      [
+        c.fullName,
+        c.description,
+        c.notes,
+        c.priority && priorityLabels[c.priority],
+        ...c.tags,
+      ]
+        .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase()) &&
       (visibility === "all" ||
@@ -360,7 +370,7 @@ export function Workspace({
               <label className="search">
                 <Search size={17} />
                 <input
-                  placeholder="搜尋 repo、描述或備註…"
+                  placeholder="搜尋 repo、描述、備註或標籤…"
                   aria-label="搜尋 repositories"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

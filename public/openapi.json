@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GitHub Kanban API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Personal board API. GitHub repositories are read-only. All operations use the token owner’s workspace."
   },
   "security": [
@@ -30,6 +30,21 @@
           "archive"
         ]
       },
+      "Priority": {
+        "type": ["string", "null"],
+        "enum": ["p1", "p2", "p3", null],
+        "description": "P1 is high, P2 is medium and P3 is low. Use null to clear priority."
+      },
+      "Tags": {
+        "type": "array",
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "description": "Replaces the full list when edited. Use [] to clear all tags. Tags are trimmed and deduplicated case-insensitively. Comma separators and control characters are invalid within a tag."
+      },
       "Edit": {
         "type": "object",
         "additionalProperties": false,
@@ -43,6 +58,12 @@
           },
           {
             "required": ["position"]
+          },
+          {
+            "required": ["priority"]
+          },
+          {
+            "required": ["tags"]
           }
         ],
         "properties": {
@@ -56,6 +77,12 @@
           "notes": {
             "type": "string",
             "maxLength": 20000
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
           },
           "position": {
             "type": "number",
@@ -79,6 +106,12 @@
           },
           "notes": {
             "type": "string"
+          },
+          "priority": {
+            "$ref": "#/components/schemas/Priority"
+          },
+          "tags": {
+            "$ref": "#/components/schemas/Tags"
           },
           "version": {
             "type": "integer"
@@ -139,7 +172,7 @@
         "summary": "Sync all accessible GitHub repositories (write scope, once per minute)",
         "responses": {
           "200": {
-            "description": "Synced cards; manual notes and statuses preserved"
+            "description": "Synced cards with manual statuses, notes, positions, priorities and tags preserved"
           },
           "401": {
             "description": "Missing, revoked or expired credentials"
@@ -159,7 +192,7 @@
     "/api/board/{repoId}": {
       "patch": {
         "operationId": "updateCard",
-        "summary": "Update status, notes or position, with a version check (write scope)",
+        "summary": "Update card status, notes, position, priority or tags with a version check (write scope)",
         "parameters": [
           {
             "name": "repoId",
@@ -249,7 +282,7 @@
     "/api/board/{repoId}/activity": {
       "get": {
         "operationId": "readCardActivity",
-        "summary": "Read the latest 30 status and note changes",
+        "summary": "Read the latest 30 card edits, including priority and tag change flags",
         "parameters": [
           {
             "name": "repoId",
