@@ -24,6 +24,7 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   ChevronDown,
   ChevronRight,
+  Flag,
   GripVertical,
   Lock,
   MessageSquare,
@@ -32,15 +33,16 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { compareCards, placeCard } from "@/lib/card-order";
 import {
   type Card,
+  type CardChanges,
   descriptions,
   labels,
+  priorities,
   priorityLabels,
   type Status,
   statuses,
 } from "@/lib/model";
 import { Github } from "./github-icon";
 
-type Changes = { status?: Status; position?: number };
 type Props = {
   cards: Card[];
   visibleIds: Set<string>;
@@ -51,7 +53,7 @@ type Props = {
   onToggleColumn: (status: Status) => void;
   onToggleCard: (id: string) => void;
   onOpen: (id: string) => void;
-  onSave: (card: Card, changes: Changes) => Promise<Card>;
+  onSave: (card: Card, changes: CardChanges) => Promise<Card>;
 };
 function PriorityBadge({ priority }: { priority: Card["priority"] }) {
   if (!priority) return null;
@@ -122,7 +124,8 @@ function SortableCard({
   collapsed,
   reducedMotion,
   onOpen,
-  onSave,
+  onPriorityChange,
+  onStatusChange,
   onToggle,
 }: {
   card: Card;
@@ -131,7 +134,8 @@ function SortableCard({
   collapsed: boolean;
   reducedMotion: boolean;
   onOpen: () => void;
-  onSave: (status: Status) => void;
+  onPriorityChange: (priority: Card["priority"]) => void;
+  onStatusChange: (status: Status) => void;
   onToggle: () => void;
 }) {
   const bodyId = useId();
@@ -172,7 +176,35 @@ function SortableCard({
             <span className="card-title">{card.name}</span>
           </button>
         </h3>
-        <PriorityBadge priority={card.priority} />
+        <span
+          className="card-priority card-priority-control"
+          data-priority={card.priority ?? undefined}
+        >
+          {card.priority ? (
+            <span aria-hidden="true">{card.priority.toUpperCase()}</span>
+          ) : (
+            <Flag size={13} aria-hidden="true" />
+          )}
+          <ChevronDown size={11} aria-hidden="true" />
+          <select
+            aria-label={`${card.fullName} 的優先級`}
+            title="修改優先級"
+            value={card.priority ?? ""}
+            disabled={pending || disabled || isDragging}
+            onChange={(e) => {
+              const priority =
+                priorities.find((item) => item === e.target.value) ?? null;
+              if (priority !== card.priority) onPriorityChange(priority);
+            }}
+          >
+            <option value="">未設定</option>
+            {priorities.map((priority) => (
+              <option key={priority} value={priority}>
+                {priorityLabels[priority]}
+              </option>
+            ))}
+          </select>
+        </span>
         <button
           type="button"
           className="icon-button card-toggle"
@@ -193,7 +225,7 @@ function SortableCard({
             disabled={pending || disabled}
             onChange={(e) => {
               const status = statuses.find((item) => item === e.target.value);
-              if (status && status !== card.status) onSave(status);
+              if (status && status !== card.status) onStatusChange(status);
             }}
           >
             {statuses.map((status) => (
@@ -469,7 +501,10 @@ export function KanbanBoard({
                     reducedMotion={reducedMotion}
                     onOpen={() => onOpen(card.repoId)}
                     onToggle={() => onToggleCard(card.repoId)}
-                    onSave={(status) => {
+                    onPriorityChange={(priority) => {
+                      void onSave(card, { priority }).catch(() => {});
+                    }}
+                    onStatusChange={(status) => {
                       void onSave(
                         card,
                         placeCard(cards, card.repoId, status, null),
