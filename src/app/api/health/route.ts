@@ -2,7 +2,7 @@ import { pool } from "@/lib/db";
 export const dynamic = "force-dynamic";
 export async function GET() {
   try {
-    await pool.query("SELECT 1 FROM board_cards LIMIT 1");
+    await pool.query("SELECT priority, tags FROM board_cards LIMIT 0");
     return Response.json({
       status: "ok",
       database: "ready",

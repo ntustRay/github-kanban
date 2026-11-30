@@ -2,7 +2,7 @@ import { z } from "zod";
 import { HttpError } from "./api";
 import { pool } from "./db";
 import { accessibleRepo, githubToken, listRepositories } from "./github";
-import { type Card, classify, type Status } from "./model";
+import { type Card, type CardEdit, classify, type Status } from "./model";
 
 type Row = {
   repo_id: string;
@@ -18,12 +18,17 @@ type Row = {
   };
   status: Status;
   notes: string;
+  priority: Card["priority"];
+  tags: Card["tags"];
   reason: string;
   source: "auto" | "manual";
   position: number;
   version: number;
   updated_at: Date;
 };
+const cardColumns =
+  "repo_id,full_name,metadata,status,notes,priority,tags,reason,source,position,version,updated_at";
+
 export function toCard(row: Row): Card {
   return {
     repoId: row.repo_id,
@@ -31,6 +36,8 @@ export function toCard(row: Row): Card {
     ...row.metadata,
     status: row.status,
     notes: row.notes,
+    priority: row.priority,
+    tags: row.tags,
     reason: row.reason,
     source: row.source,
     position: row.position,
@@ -40,7 +47,7 @@ export function toCard(row: Row): Card {
 }
 export async function readBoard(userId: string) {
   const result = await pool.query<Row>(
-    "SELECT repo_id,full_name,metadata,status,notes,reason,source,position,version,updated_at FROM board_cards WHERE user_id=$1 AND visible=true ORDER BY position,full_name",
+    `SELECT ${cardColumns} FROM board_cards WHERE user_id=$1 AND visible=true ORDER BY position,full_name`,
     [userId],
   );
   return result.rows.map(toCard);
@@ -115,7 +122,7 @@ export async function syncBoard(userId: string) {
 export async function updateCard(
   userId: string,
   repoId: string,
-  edit: { version: number; status?: Status; notes?: string; position?: number },
+  edit: CardEdit,
   agent: boolean,
 ) {
   // Re-check live GitHub access, even for a valid agent token.
@@ -124,7 +131,7 @@ export async function updateCard(
   try {
     await client.query("BEGIN");
     const current = await client.query<Row>(
-      "SELECT repo_id,full_name,metadata,status,notes,reason,source,position,version,updated_at FROM board_cards WHERE user_id=$1 AND repo_id=$2 AND visible=true FOR UPDATE",
+      `SELECT ${cardColumns} FROM board_cards WHERE user_id=$1 AND repo_id=$2 AND visible=true FOR UPDATE`,
       [userId, repoId],
     );
     const row = current.rows[0];
@@ -137,12 +144,20 @@ export async function updateCard(
     const status = edit.status ?? row.status;
     const notes = edit.notes ?? row.notes;
     const position = edit.position ?? row.position;
+    const priority = edit.priority === undefined ? row.priority : edit.priority;
+    const tags = edit.tags ?? row.tags;
+    const tagsChanged =
+      tags.length !== row.tags.length ||
+      tags.some((tag, index) => tag !== row.tags[index]);
     const result = await client.query<Row>(
-      `UPDATE board_cards SET status=$3,notes=$4,position=$5,source='manual',reason='手動設定',version=version+1,updated_at=now() WHERE user_id=$1 AND repo_id=$2 RETURNING repo_id,full_name,metadata,status,notes,reason,source,position,version,updated_at`,
-      [userId, repoId, status, notes, position],
+      `UPDATE board_cards SET status=$3,notes=$4,position=$5,priority=$6,tags=$7,
+      source='manual',reason='手動設定',version=version+1,updated_at=now()
+      WHERE user_id=$1 AND repo_id=$2 RETURNING ${cardColumns}`,
+      [userId, repoId, status, notes, position, priority, tags],
     );
     await client.query(
-      "INSERT INTO board_activity(user_id,repo_id,actor,old_status,new_status,notes_changed) VALUES($1,$2,$3,$4,$5,$6)",
+      `INSERT INTO board_activity(user_id,repo_id,actor,old_status,new_status,notes_changed,priority_changed,tags_changed)
+      VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
       [
         userId,
         repoId,
@@ -150,6 +165,8 @@ export async function updateCard(
         row.status,
         status,
         notes !== row.notes,
+        priority !== row.priority,
+        tagsChanged,
       ],
     );
     await client.query("COMMIT");

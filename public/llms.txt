@@ -2,19 +2,21 @@
 
 Personal repository board with six statuses: legacy, backlog, in_progress, verify, formal, archive.
 GitHub-only sign-in. GitHub repository content is read-only.
-Board notes and statuses are stored separately in Neon PostgreSQL.
+Board status, notes, priority and tags are stored in Neon PostgreSQL.
 
 ## API
 - OpenAPI: /openapi.json
 - Authenticate with Authorization: Bearer <personal-agent-token>.
 - Create a read-only or read/write token in Agent access after GitHub sign-in.
 - Tokens expire after 90 days and can be revoked in the UI.
-- GET /api/board — list this user's cards, statuses, notes, and versions.
+- GET /api/board — list this user's cards with status, notes, priority, tags and version.
 - POST /api/board — sync all repository pages; at most once per minute.
 - GET /api/board/{repoId}/documents — TODO.md, README.md, AGENTS.md, root first, then docs and .github, case insensitive.
 - GET /api/board/{repoId}/activity — latest 30 board edits.
 - PATCH /api/board/{repoId} — JSON {"status":"verify","notes":"...","version":0}.
-- status, notes and position are optional individually; at least one is required. version is always required.
+- Provide version and at least one of status, notes, position, priority or tags.
+- priority accepts "p1", "p2", "p3" or null to clear.
+- tags replaces the full list. Use [] to clear it. Provide up to 8 tags, with 24 characters per tag.
 - For 409 conflicts, GET the latest board and merge intentionally before retrying.
 - For 401, sign in again or replace the expired agent token. For 429, wait before retrying.
 
@@ -29,4 +31,4 @@ Do not infer Formal solely from a homepage. Use it only after human confirmation
 - Sort cards within each status by position ascending, then fullName.
 - PATCH accepts a finite position between -1e12 and 1e12 with the current version.
 - Insert between neighbours using their midpoint, or before/after the first/last using minus/plus 1024.
-- Sync preserves manual positions, notes and statuses.
+- Sync preserves manual positions, notes, statuses, priorities and tags.

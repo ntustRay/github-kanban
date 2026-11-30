@@ -69,6 +69,32 @@ describe("write contract", () => {
       editSchema.safeParse({ notes: "x".repeat(20001), version: 1 }).success,
     ).toBe(false);
   });
+  test("accepts priority and tag edits, including explicit clears", () => {
+    expect(editSchema.parse({ priority: "p1", version: 1 }).priority).toBe(
+      "p1",
+    );
+    expect(
+      editSchema.parse({ priority: null, version: 1 }).priority,
+    ).toBeNull();
+    expect(editSchema.parse({ tags: [], version: 1 }).tags).toEqual([]);
+    expect(editSchema.safeParse({ priority: "p4", version: 1 }).success).toBe(
+      false,
+    );
+  });
+  test("trims and deduplicates tags and rejects invalid tag lists", () => {
+    expect(
+      editSchema.parse({ tags: [" QA ", "qa", "面試作品"], version: 1 }).tags,
+    ).toEqual(["QA", "面試作品"]);
+    for (const tags of [
+      [" "],
+      ["a,b"],
+      ["a\nb"],
+      ["x".repeat(25)],
+      Array.from({ length: 9 }, (_, i) => `tag-${i}`),
+    ]) {
+      expect(editSchema.safeParse({ tags, version: 1 }).success).toBe(false);
+    }
+  });
 });
 
 describe("document tab selection", () => {
@@ -91,7 +117,11 @@ describe("document tab selection", () => {
   });
 
   test("preserves the selected tab when documents load or refresh", () => {
-    const agents: Document = { ...readme, name: "AGENTS.md", path: "AGENTS.md" };
+    const agents: Document = {
+      ...readme,
+      name: "AGENTS.md",
+      path: "AGENTS.md",
+    };
     const selected = "AGENTS.md";
 
     expect(documentTabName([], selected)).toBe(selected);

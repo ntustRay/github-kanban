@@ -16,11 +16,16 @@ import { demoDocuments } from "@/lib/demo";
 import { jsonRequest } from "@/lib/http-client";
 import {
   type Card,
+  type CardChanges,
   type Document,
   documentTabName,
   labels,
+  maxTags,
+  priorities,
+  priorityLabels,
   type Status,
   statuses,
+  tagsSchema,
 } from "@/lib/model";
 
 const documentSchema = z.object({
@@ -40,10 +45,7 @@ export function Detail({
   demo: boolean;
   saving: boolean;
   onClose: () => void;
-  onSave: (changes: {
-    status?: Status;
-    notes?: string;
-  }) => Promise<Card | undefined>;
+  onSave: (changes: CardChanges) => Promise<Card>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [documents, setDocuments] = useState<Document[]>(
@@ -54,9 +56,16 @@ export function Detail({
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const [notes, setNotes] = useState(card.notes);
   const [status, setStatus] = useState<Status>(card.status);
+  const [priority, setPriority] = useState(card.priority);
+  const [tagText, setTagText] = useState(card.tags.join(", "));
+  const [version, setVersion] = useState(card.version);
   const [saved, setSaved] = useState(false);
   const [retry, setRetry] = useState(0);
-  const dirty = notes !== card.notes || status !== card.status;
+  const dirty =
+    notes !== card.notes ||
+    status !== card.status ||
+    priority !== card.priority ||
+    tagText !== card.tags.join(", ");
   function close() {
     if (!saving && (!dirty || window.confirm("尚有未儲存的修改，確定關閉？")))
       onClose();
@@ -93,8 +102,26 @@ export function Detail({
   async function save() {
     setSaved(false);
     setError("");
+    if (version !== card.version) {
+      setError("其他視窗或 Agent 已更新此卡片，請重新開啟卡片後再儲存");
+      return;
+    }
+    const parsedTags = tagsSchema.safeParse(
+      tagText.split(/[,，、]/u).filter((tag) => tag.trim()),
+    );
+    if (!parsedTags.success) {
+      setError(parsedTags.error.issues[0]?.message ?? "請檢查標籤內容");
+      return;
+    }
     try {
-      await onSave({ status, notes });
+      const updated = await onSave({
+        status,
+        notes,
+        priority,
+        tags: parsedTags.data,
+      });
+      setTagText(updated.tags.join(", "));
+      setVersion(updated.version);
       setSaved(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : "儲存失敗");
@@ -230,7 +257,7 @@ export function Detail({
           </div>
         </section>
         <aside className="detail-notes">
-          <h2>看板備註</h2>
+          <h2>看板資料</h2>
           <label htmlFor="repo-status">狀態</label>
           <select
             id="repo-status"
@@ -249,6 +276,40 @@ export function Detail({
             ))}
           </select>
           <p className="classification">{card.reason}</p>
+          <label htmlFor="repo-priority">優先級</label>
+          <select
+            id="repo-priority"
+            value={priority ?? ""}
+            disabled={saving}
+            onChange={(e) => {
+              setPriority(priorities.find((p) => p === e.target.value) ?? null);
+              setSaved(false);
+            }}
+          >
+            <option value="">未設定</option>
+            {priorities.map((p) => (
+              <option key={p} value={p}>
+                {priorityLabels[p]}
+              </option>
+            ))}
+          </select>
+          <label className="detail-tags-label" htmlFor="repo-tags">
+            標籤
+          </label>
+          <input
+            id="repo-tags"
+            aria-describedby="repo-tags-help"
+            value={tagText}
+            disabled={saving}
+            onChange={(e) => {
+              setTagText(e.target.value);
+              setSaved(false);
+            }}
+            placeholder="面試作品, 視覺化"
+          />
+          <p className="detail-tags-help" id="repo-tags-help">
+            用逗號分隔，最多 {maxTags} 個標籤。
+          </p>
           <label htmlFor="repo-notes">備註</label>
           <textarea
             id="repo-notes"

@@ -34,6 +34,7 @@ import {
   type Card,
   descriptions,
   labels,
+  priorityLabels,
   type Status,
   statuses,
 } from "@/lib/model";
@@ -52,6 +53,15 @@ type Props = {
   onOpen: (id: string) => void;
   onSave: (card: Card, changes: Changes) => Promise<Card>;
 };
+function PriorityBadge({ priority }: { priority: Card["priority"] }) {
+  if (!priority) return null;
+  return (
+    <span className="card-priority" data-priority={priority}>
+      {priorityLabels[priority]}
+    </span>
+  );
+}
+
 function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
   return (
     <button
@@ -72,6 +82,20 @@ function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
       <span className="card-description">
         {card.description || "尚未提供 repo 描述"}
       </span>
+      {card.tags.length > 0 ? (
+        <span className="card-tags">
+          {card.tags.slice(0, 3).map((tag) => (
+            <span className="card-tag" key={tag}>
+              {tag}
+            </span>
+          ))}
+          {card.tags.length > 3 ? (
+            <span className="card-tag" title={card.tags.slice(3).join("、")}>
+              +{card.tags.length - 3}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
       {card.notes ? (
         <span className="card-note">
           <MessageSquare size={13} />
@@ -148,6 +172,7 @@ function SortableCard({
             <span className="card-title">{card.name}</span>
           </button>
         </h3>
+        <PriorityBadge priority={card.priority} />
         <button
           type="button"
           className="icon-button card-toggle"
@@ -471,6 +496,7 @@ export function KanbanBoard({
                 <GripVertical size={18} />
                 <span className="card-title">{active.name}</span>
               </div>
+              <PriorityBadge priority={active.priority} />
             </div>
             {collapsedCards.has(active.repoId) ? null : (
               <>

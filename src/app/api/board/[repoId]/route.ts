@@ -13,7 +13,7 @@ export async function PATCH(
     if (!parsed.success)
       throw new HttpError(
         400,
-        "請提供有效的 status、notes、position 與 version",
+        "請提供有效的 status、notes、priority、tags 或 position，並附上 version",
       );
     return Response.json({
       card: await updateCard(

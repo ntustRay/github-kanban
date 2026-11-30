@@ -8,7 +8,7 @@ export async function GET(
   try {
     const { userId } = await principal(request);
     const { rows } = await pool.query(
-      "SELECT actor,old_status,new_status,notes_changed,created_at FROM board_activity WHERE user_id=$1 AND repo_id=$2 ORDER BY created_at DESC LIMIT 30",
+      "SELECT actor,old_status,new_status,notes_changed,priority_changed,tags_changed,created_at FROM board_activity WHERE user_id=$1 AND repo_id=$2 ORDER BY created_at DESC LIMIT 30",
       [userId, validId((await params).repoId)],
     );
     return Response.json({ activity: rows });

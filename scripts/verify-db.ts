@@ -110,6 +110,8 @@ try {
           status: "legacy",
           position: -1024.5,
           notes: "private note A",
+          priority: "p1",
+          tags: [" QA ", "qa", "面試作品"],
           version: 0,
         }),
         context,
@@ -128,6 +130,8 @@ try {
   const data = await other.json();
   expect(data.cards[0].notes).toBe("");
   expect(data.cards[0].status).toBe("backlog");
+  expect(data.cards[0].priority).toBeNull();
+  expect(data.cards[0].tags).toEqual([]);
   expect(
     (
       await patchCard(
@@ -141,19 +145,34 @@ try {
   expect(synced[0].status).toBe("legacy");
   expect(synced[0].position).toBe(-2048.25);
   expect(synced[0].version).toBe(2);
+  expect(synced[0].priority).toBe("p1");
+  expect(synced[0].tags).toEqual(["QA", "面試作品"]);
   const activity = await pool.query(
-    "SELECT actor,notes_changed FROM board_activity WHERE user_id=$1",
+    "SELECT actor,notes_changed,priority_changed,tags_changed FROM board_activity WHERE user_id=$1 ORDER BY id",
     [a],
   );
   expect(activity.rows.length).toBe(2);
   expect(activity.rows[0].actor).toBe("agent");
+  expect(activity.rows[0].priority_changed).toBe(true);
+  expect(activity.rows[0].tags_changed).toBe(true);
+  expect(activity.rows[1].priority_changed).toBe(false);
+  expect(activity.rows[1].tags_changed).toBe(false);
+  const cleared = await patchCard(
+    request(tokenA, { priority: null, tags: [], version: 2 }),
+    context,
+  );
+  expect(cleared.status).toBe(200);
+  const { card } = await cleared.json();
+  expect(card.priority).toBeNull();
+  expect(card.tags).toEqual([]);
+  expect(card.notes).toBe("private note A");
   await pool.query(
     "UPDATE board_tokens SET revoked_at=now() WHERE token_hash=$1",
     [hashToken(tokenA)],
   );
   expect((await getBoard(request(tokenA))).status).toBe(401);
   console.log(
-    "PASS: real PostgreSQL tenant isolation, token scopes/revocation, version conflicts, audit and sync preservation",
+    "PASS: PostgreSQL isolation, token scopes/revocation, version conflicts, audit, and priority/tag sync and clearing",
   );
 } finally {
   globalThis.fetch = originalFetch;
