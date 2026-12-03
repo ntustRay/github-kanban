@@ -86,9 +86,6 @@ textarea {
 }
 .primary,
 .secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: 8px;
   padding: 10px 15px;
   border-radius: var(--radius);
@@ -158,9 +155,6 @@ textarea {
 }
 .icon-button {
   padding: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 4px;
 }
 .icon-button:hover {

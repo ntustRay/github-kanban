@@ -68,7 +68,7 @@ function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
   return (
     <button
       type="button"
-      className="card-open"
+      className="mc-button card-open"
       onClick={onOpen}
       tabIndex={onOpen ? 0 : -1}
       aria-label={`開啟 ${card.fullName}`}
@@ -165,7 +165,7 @@ function SortableCard({
           <button
             type="button"
             ref={setActivatorNodeRef}
-            className="drag-handle"
+            className="mc-button drag-handle"
             {...attributes}
             {...listeners}
             disabled={pending || disabled}
@@ -186,7 +186,7 @@ function SortableCard({
             <Flag size={13} aria-hidden="true" />
           )}
           <ChevronDown size={11} aria-hidden="true" />
-          <select
+          <select className="mc-field"
             aria-label={`${card.fullName} 的優先級`}
             title="修改優先級"
             value={card.priority ?? ""}
@@ -207,7 +207,7 @@ function SortableCard({
         </span>
         <button
           type="button"
-          className="icon-button card-toggle"
+          className="mc-icon-button icon-button card-toggle"
           aria-label={`${collapsed ? "展開" : "收合"} ${card.fullName}`}
           aria-expanded={!collapsed}
           aria-controls={bodyId}
@@ -219,7 +219,7 @@ function SortableCard({
       <div id={bodyId} hidden={collapsed}>
         <CardContent card={card} onOpen={onOpen} />
         <div className="card-status">
-          <select
+          <select className="mc-field"
             aria-label={`${card.name} 的狀態`}
             value={card.status}
             disabled={pending || disabled}
@@ -267,7 +267,7 @@ function Column({
       <h2 className="column-header">
         <button
           type="button"
-          className="column-toggle"
+          className="mc-button column-toggle"
           aria-label={`${collapsed ? "展開" : "收合"} ${labels[status]}，${count} 個 repo`}
           aria-expanded={!collapsed}
           aria-controls={bodyId}

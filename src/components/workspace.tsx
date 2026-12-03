@@ -230,7 +230,7 @@ export function Workspace({
           </a>
           <button
             type="button"
-            className="icon-button sidebar-toggle"
+            className="mc-icon-button icon-button sidebar-toggle"
             aria-label={sidebarCollapsed ? "展開側欄" : "收合側欄"}
             aria-expanded={!sidebarCollapsed}
             aria-controls="workspace-sidebar"
@@ -253,7 +253,7 @@ export function Workspace({
         <nav aria-label="主要導覽">
           <button
             type="button"
-            className={view === "board" ? "nav-item active" : "nav-item"}
+            className={view === "board" ? "mc-button nav-item active" : "mc-button nav-item"}
             aria-label={`Repositories，${cards.length} 個 repo`}
             onClick={() => setView("board")}
           >
@@ -263,7 +263,7 @@ export function Workspace({
           </button>
           <button
             type="button"
-            className={view === "agents" ? "nav-item active" : "nav-item"}
+            className={view === "agents" ? "mc-button nav-item active" : "mc-button nav-item"}
             aria-label="Agent access"
             onClick={() => setView("agents")}
           >
@@ -346,7 +346,7 @@ export function Workspace({
                 ) : null}
                 <button
                   type="button"
-                  className="secondary"
+                  className="mc-button secondary"
                   onClick={exportBoard}
                   disabled={loading}
                 >
@@ -355,7 +355,7 @@ export function Workspace({
                 </button>
                 <button
                   type="button"
-                  className="primary"
+                  className="mc-button primary"
                   onClick={sync}
                   disabled={syncing || loading || pending.size > 0}
                 >
@@ -366,17 +366,17 @@ export function Workspace({
                 </button>
               </div>
             </section>
-            <section className="toolbar" aria-label="篩選 repositories">
+            <section className="mc-toolbar toolbar" aria-label="篩選 repositories">
               <label className="search">
                 <Search size={17} />
-                <input
+                <input className="mc-field"
                   placeholder="搜尋 repo、描述、備註或標籤…"
                   aria-label="搜尋 repositories"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
                 {search ? (
-                  <button
+                  <button className="mc-button"
                     type="button"
                     aria-label="清除搜尋"
                     onClick={() => setSearch("")}
@@ -385,7 +385,7 @@ export function Workspace({
                   </button>
                 ) : null}
               </label>
-              <select
+              <select className="mc-field"
                 aria-label="可見範圍"
                 value={visibility}
                 onChange={(e) => setVisibility(e.target.value)}
@@ -394,7 +394,7 @@ export function Workspace({
                 <option value="public">Public</option>
                 <option value="private">Private</option>
               </select>
-              <select
+              <select className="mc-field"
                 aria-label="程式語言"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
@@ -415,19 +415,19 @@ export function Workspace({
             {error ? (
               <div className="error-banner" role="alert">
                 {error}
-                <button type="button" onClick={() => location.reload()}>
+                <button className="mc-button" type="button" onClick={() => location.reload()}>
                   重新載入
                 </button>
               </div>
             ) : null}
-            <p className="sr-only" role="status" aria-live="polite">
+            <p className="mc-sr-only sr-only" role="status" aria-live="polite">
               {message}
             </p>
             {message ? (
-              <div className="save-status">
+              <div className="mc-status save-status">
                 <Check size={14} />
                 {message}
-                <button
+                <button className="mc-button"
                   type="button"
                   aria-label="關閉提示"
                   onClick={() => setMessage("")}
@@ -489,7 +489,7 @@ export function Workspace({
                     </p>
                     {process.env.NEXT_PUBLIC_GITHUB_APP_SLUG ? (
                       <a
-                        className="primary"
+                        className="mc-button primary"
                         href={`https://github.com/apps/${process.env.NEXT_PUBLIC_GITHUB_APP_SLUG}/installations/new`}
                       >
                         連接 repositories

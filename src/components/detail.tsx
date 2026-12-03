@@ -129,7 +129,7 @@ export function Detail({
   }
   return (
     <dialog
-      className="detail-dialog"
+      className="mc-dialog detail-dialog"
       ref={dialog}
       aria-labelledby="detail-title"
       onCancel={(e) => {
@@ -148,7 +148,7 @@ export function Detail({
         </div>
         <button
           type="button"
-          className="icon-button"
+          className="mc-icon-button icon-button"
           aria-label="關閉卡片"
           onClick={close}
           disabled={saving}
@@ -178,7 +178,7 @@ export function Detail({
             </h2>
             <button
               type="button"
-              className="text-button"
+              className="mc-button text-button"
               onClick={() => setRetry((n) => n + 1)}
               disabled={loading || demo}
             >
@@ -187,7 +187,7 @@ export function Detail({
           </div>
           <div className="document-tabs" role="tablist" aria-label="Repo 文件">
             {["TODO.md", "README.md", "AGENTS.md"].map((name) => (
-              <button
+              <button className="mc-button"
                 type="button"
                 key={name}
                 role="tab"
@@ -259,7 +259,7 @@ export function Detail({
         <aside className="detail-notes">
           <h2>看板資料</h2>
           <label htmlFor="repo-status">狀態</label>
-          <select
+          <select className="mc-field"
             id="repo-status"
             value={status}
             disabled={saving}
@@ -277,7 +277,7 @@ export function Detail({
           </select>
           <p className="classification">{card.reason}</p>
           <label htmlFor="repo-priority">優先級</label>
-          <select
+          <select className="mc-field"
             id="repo-priority"
             value={priority ?? ""}
             disabled={saving}
@@ -296,7 +296,7 @@ export function Detail({
           <label className="detail-tags-label" htmlFor="repo-tags">
             標籤
           </label>
-          <input
+          <input className="mc-field"
             id="repo-tags"
             aria-describedby="repo-tags-help"
             value={tagText}
@@ -311,7 +311,7 @@ export function Detail({
             用逗號分隔，最多 {maxTags} 個標籤。
           </p>
           <label htmlFor="repo-notes">備註</label>
-          <textarea
+          <textarea className="mc-field"
             id="repo-notes"
             rows={12}
             maxLength={20000}
@@ -335,7 +335,7 @@ export function Detail({
           ) : null}
           <button
             type="button"
-            className="primary"
+            className="mc-button primary"
             disabled={saving || !dirty}
             onClick={save}
           >

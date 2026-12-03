@@ -26,7 +26,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className="mc-button theme-toggle"
       aria-label={dark ? "切換淺色主題" : "切換黑色主題"}
       aria-pressed={dark}
       onClick={() => {

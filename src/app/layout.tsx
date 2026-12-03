@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "micro-cues/ui.css";
 import "./globals.css";
 import "@ntustray/web-authentication-component/styles.css";
 import { SharedAuth } from "@/components/shared-auth";

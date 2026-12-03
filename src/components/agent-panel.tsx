@@ -87,7 +87,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
           <div className="token-form">
             <label>
               名稱
-              <input
+              <input className="mc-field"
                 aria-label="Token 名稱"
                 placeholder="例如：Cline on desktop"
                 value={name}
@@ -97,7 +97,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
             </label>
             <label>
               權限
-              <select
+              <select className="mc-field"
                 aria-label="Token 權限"
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
@@ -108,7 +108,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
             </label>
             <button
               type="button"
-              className="primary"
+              className="mc-button primary"
               disabled={busy || !name.trim()}
               onClick={create}
             >
@@ -122,7 +122,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
               <code>{secret}</code>
               <button
                 type="button"
-                className="secondary"
+                className="mc-button secondary"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(secret);
@@ -137,7 +137,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
               </button>
               <button
                 type="button"
-                className="text-button"
+                className="mc-button text-button"
                 onClick={() => setSecret("")}
               >
                 隱藏
@@ -167,7 +167,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
                 </small>
                 <button
                   type="button"
-                  className="icon-button"
+                  className="mc-icon-button icon-button"
                   aria-label={`撤銷 ${token.name}`}
                   disabled={busy}
                   onClick={() => revoke(token.id)}
