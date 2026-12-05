@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GitHub Kanban API",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Personal board API. GitHub repositories are read-only. All operations use the token owner’s workspace."
   },
   "security": [
@@ -47,7 +47,7 @@
                           "type": "string",
                           "minLength": 1,
                           "maxLength": 512,
-                          "pattern": "^(?!.*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
+                          "pattern": "^(?![\\s\\S]*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
                         },
                         "purpose": {
                           "type": "string",
@@ -72,6 +72,60 @@
                       "minLength": 1,
                       "maxLength": 512
                     }
+                  },
+                  "workflows": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "steps": {
+                          "minItems": 1,
+                          "maxItems": 32,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 240
+                              },
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512,
+                                "pattern": "^(?![\\s\\S]*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
+                              },
+                              "line": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "path"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "steps"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -79,6 +133,30 @@
                   "kind",
                   "entrypoints",
                   "commands"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "architecture": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "const": "agents/architecture/README.md"
+                  },
+                  "content": {
+                    "type": "string",
+                    "maxLength": 65536
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
                 ]
               },
               {
@@ -175,7 +253,7 @@
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 512,
-                                  "pattern": "^(?!.*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
+                                  "pattern": "^(?![\\s\\S]*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
                                 },
                                 "line": {
                                   "anyOf": [
@@ -245,7 +323,7 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 512,
-                              "pattern": "^(?!.*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
+                              "pattern": "^(?![\\s\\S]*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
                             },
                             "line": {
                               "anyOf": [
@@ -302,7 +380,7 @@
                   "type": "string",
                   "minLength": 1,
                   "maxLength": 512,
-                  "pattern": "^(?!.*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
+                  "pattern": "^(?![\\s\\S]*(?:^|\\/)\\.{1,2}(?:\\/|$))[^/\\\\:\\p{Cc}]+(?:\\/[^/\\\\:\\p{Cc}]+)*$"
                 },
                 "name": {
                   "type": "string"

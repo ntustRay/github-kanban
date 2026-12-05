@@ -1,10 +1,10 @@
 {
   "schema": "repotrail/workflow-v1",
-  "snapshotId": "f55b070d55b8c363314ee86c2e29d2c82edfda3c7b617212b200c067600bba93",
+  "snapshotId": "a6f6486462d92c8cbda60293065551c8467447ab2261da7b445ae33d736fb621",
   "partial": false,
   "totals": {
     "modules": 9,
-    "connections": 12,
+    "connections": 14,
     "annotations": 2
   },
   "modules": [
@@ -50,7 +50,7 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "imports",
-      "count": 60,
+      "count": 64,
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 5
@@ -70,7 +70,7 @@
       "from": "tests",
       "to": "src/lib",
       "kind": "calls",
-      "count": 42,
+      "count": 51,
       "evidence": {
         "path": "tests/card-order.test.ts",
         "line": 22
@@ -87,6 +87,16 @@
       }
     },
     {
+      "from": "tests",
+      "to": "src/lib",
+      "kind": "imports",
+      "count": 34,
+      "evidence": {
+        "path": "tests/card-order.test.ts",
+        "line": 2
+      }
+    },
+    {
       "from": "src/components",
       "to": "src/lib",
       "kind": "calls",
@@ -94,16 +104,6 @@
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 26
-      }
-    },
-    {
-      "from": "tests",
-      "to": "src/lib",
-      "kind": "imports",
-      "count": 22,
-      "evidence": {
-        "path": "tests/card-order.test.ts",
-        "line": 2
       }
     },
     {
@@ -157,6 +157,16 @@
       }
     },
     {
+      "from": "tests",
+      "to": "src/components",
+      "kind": "imports",
+      "count": 7,
+      "evidence": {
+        "path": "tests/architecture-document.test.tsx",
+        "line": 3
+      }
+    },
+    {
       "from": "scripts",
       "to": "src/app",
       "kind": "imports",
@@ -164,6 +174,16 @@
       "evidence": {
         "path": "scripts/verify-db.ts",
         "line": 5
+      }
+    },
+    {
+      "from": "tests",
+      "to": "src/components",
+      "kind": "calls",
+      "count": 4,
+      "evidence": {
+        "path": "tests/architecture-document.test.tsx",
+        "line": 114
       }
     }
   ],
@@ -177,7 +197,7 @@
       "reason": "verified",
       "evidence": {
         "path": "src/components/detail.tsx",
-        "line": 93
+        "line": 104
       }
     },
     {

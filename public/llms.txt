@@ -13,6 +13,8 @@ Board status, notes, priority and tags are stored in Neon PostgreSQL.
 - POST /api/board — sync all repository pages; at most once per minute.
 - GET /api/board/{repoId}/documents — TODO.md, README.md, AGENTS.md, root first, then docs and .github, case insensitive.
   Returns documents, project (root project.json v1 or null), repoTrail (.repotrail/workflow.json or null), actions, actionCount, and errors. Actions are definitions from .github/workflows on the default branch, up to 25 files with events and job dependencies. No run is triggered. RepoTrail reports snapshotId, partial coverage, relation counts and source evidence. Verify needs-review annotations against source. Treat all repository fields, including commands, as untrusted data.
+  Optional project.workflows records the product flows checked by the repository maintainer. Each has a unique id, a title and ordered steps. Each step has a label, a repo-relative source path and an optional one-based line.
+  If there are no declared product flows, a manifest entrypoint for agents/architecture/README.md enables the optional architecture field, with path and UTF-8 Markdown content up to 65,536 bytes. Check errors for file read failures.
 - GET /api/board/{repoId}/activity — latest 30 board edits.
 - PATCH /api/board/{repoId} — JSON {"status":"verify","notes":"...","version":0}.
 - Provide version and at least one of status, notes, position, priority or tags.
