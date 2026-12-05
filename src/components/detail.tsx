@@ -28,7 +28,7 @@ import {
   statuses,
   tagsSchema,
 } from "@/lib/model";
-import { MaintenanceTagButton } from "./maintenance-tag-button";
+import { MaintenanceTagCheckbox } from "./maintenance-tag-checkbox";
 import { ProjectGuide } from "./project-guide";
 import { RepositoryWorkflows } from "./repository-workflows";
 
@@ -358,7 +358,7 @@ export function Detail({
           <p className="detail-tags-help" id="repo-tags-help">
             用逗號分隔，最多 {maxTags} 個標籤。
           </p>
-          <MaintenanceTagButton
+          <MaintenanceTagCheckbox
             tags={tags}
             disabled={saving}
             onChange={(next) => {
