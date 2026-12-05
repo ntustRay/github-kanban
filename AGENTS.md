@@ -15,11 +15,15 @@ Use Biome for formatting. Markdown is UTF-8.
 - Preserve manual statuses and notes when syncing. Use version checks to avoid lost updates.
 - Repository Markdown is untrusted. Never render raw HTML or load remote embedded images.
 
+The root project.json lists implementation entry points and verification commands. Run codegraph sync after relevant source changes with RepoTrail enabled, and include the updated .repotrail/workflow.json. Verify reviewed annotations against source.
+
 ## Structure
 
 `src/lib/github.ts`: read-only GitHub client. `src/lib/board.ts`: owner-scoped persistence.
 `src/app/api`: browser and agent APIs. `src/components`: board, document viewer, token controls.
 `migrations`: additive schema. `scripts/migrate.ts`: Better Auth and board migrations.
+
+For new standalone repositories, use the starter/create.py entry point documented in README.md. Its staged checks, CodeGraph initialization and root-commit CI are part of the template.
 
 ## API
 

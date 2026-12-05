@@ -1,0 +1,54 @@
+// Runs from the repository root. Validate Git objects so unstaged edits cannot mask omissions.
+import { execFileSync } from "node:child_process";
+import { projectSchema } from "./project";
+import { trailSchema } from "./trail";
+
+const git = (...args: string[]) =>
+  execFileSync("git", args, { encoding: "utf8" });
+const revision = process.argv[2];
+if (
+  revision !== "--staged" &&
+  !/^(?:HEAD|[0-9a-f]{40,64})$/.test(revision ?? "")
+) {
+  throw new Error("Usage: bun scripts/verify-repo.ts --staged|HEAD|<commit>");
+}
+const staged = revision === "--staged";
+const listing = staged
+  ? git("ls-files", "--stage", "-z")
+  : git("ls-tree", "-r", "-z", revision);
+const files = new Set<string>();
+for (const record of listing.split("\0")) {
+  const tab = record.indexOf("\t");
+  if (tab < 0 || !/^100(?:644|755) /.test(record)) continue;
+  if (staged && !record.slice(0, tab).endsWith(" 0")) continue;
+  files.add(record.slice(tab + 1));
+}
+function read(path: string) {
+  if (!files.has(path))
+    throw new Error("Missing tracked regular file: " + path);
+  const content = git("show", (staged ? "" : revision) + ":" + path);
+  if (!content.trim()) throw new Error("Empty file: " + path);
+  return content;
+}
+for (const doc of ["README.md", "TODO.md", "AGENTS.md"]) read(doc);
+const project = projectSchema.parse(JSON.parse(read("project.json")));
+for (const entry of project.entrypoints) {
+  if (!files.has(entry.path))
+    throw new Error("Missing entrypoint: " + entry.path);
+}
+const pkg = JSON.parse(read("package.json"));
+for (const command of Object.values(project.commands)) {
+  const script = /^bun run ([\w:-]+)$/.exec(command);
+  if (script && typeof pkg.scripts?.[script[1]] !== "string")
+    throw new Error("Missing package script: " + script[1]);
+}
+if (JSON.parse(read(".repotrail.json")).publishWorkflow !== true)
+  throw new Error("Enable publishWorkflow in .repotrail.json");
+trailSchema.parse(JSON.parse(read(".repotrail/workflow.json")));
+if (
+  ![...files].some((path) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path))
+)
+  throw new Error("Missing GitHub Actions workflow");
+console.log(
+  "Verified project.json, root documents, RepoTrail and GitHub Actions.",
+);

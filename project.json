@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "web-app",
+  "entrypoints": [
+    {
+      "path": "src/lib/github.ts",
+      "purpose": "讀取 GitHub repo、Markdown 與 project.json"
+    },
+    {
+      "path": "src/components/detail.tsx",
+      "purpose": "顯示卡片詳情與專案指南"
+    },
+    {
+      "path": "src/lib/board.ts",
+      "purpose": "同步卡片並保存每個人的看板狀態"
+    }
+  ],
+  "commands": {
+    "check": "bun run check",
+    "test": "bun test",
+    "build": "bun run build"
+  }
+}

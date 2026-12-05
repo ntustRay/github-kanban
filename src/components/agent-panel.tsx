@@ -199,7 +199,7 @@ export function AgentPanel({ demo }: { demo: boolean }) {
               <code>GET /api/board</code> 讀取 repo、狀態、備註與 version。
             </li>
             <li>
-              <code>GET /api/board/:repoId/documents</code> 讀取三份優先文件。
+              <code>GET /api/board/:repoId/documents</code> 讀取文件、專案指南、RepoTrail 與 GitHub Actions。
             </li>
             <li>
               <code>PATCH /api/board/:repoId</code> 傳入 status 或 notes

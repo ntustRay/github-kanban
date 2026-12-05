@@ -1,0 +1,21 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Validate the first commit and current revision
+        run: |
+          for root in $(git rev-list --max-parents=0 HEAD); do bun scripts/verify-repo.ts "$root"; done
+          bun scripts/verify-repo.ts HEAD
+      - run: bun test
+      - run: bun run build
