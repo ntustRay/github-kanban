@@ -13,14 +13,9 @@ import {
 import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { z } from "zod";
-import { demoDocuments, demoGuide } from "@/lib/demo";
-import { emptyGuide, guideSchema } from "@/lib/guide-model";
-import { jsonRequest } from "@/lib/http-client";
 import {
   type Card,
   type CardChanges,
-  type Document,
   documentTabName,
   labels,
   maxTags,
@@ -30,6 +25,7 @@ import {
   statuses,
   tagsSchema,
 } from "@/lib/model";
+import { useRepositoryDocuments } from "@/lib/use-repository-documents";
 import { MaintenanceTagCheckbox } from "./maintenance-tag-checkbox";
 import { ProjectGuide } from "./project-guide";
 import { RepositoryWorkflows } from "./repository-workflows";
@@ -41,12 +37,6 @@ const cardViews = [
 ] as const;
 type CardView = (typeof cardViews)[number]["id"];
 
-const documentSchema = z.object({
-  name: z.string(),
-  path: z.string().nullable(),
-  content: z.string().nullable(),
-  error: z.string().nullable(),
-});
 export function Detail({
   card,
   demo,
@@ -61,14 +51,13 @@ export function Detail({
   onSave: (changes: CardChanges) => Promise<Card>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [documents, setDocuments] = useState<Document[]>(
-    demo ? demoDocuments : [],
-  );
-  const [guide, setGuide] = useState(
-    demo && card.repoId === "9" ? demoGuide : emptyGuide,
-  );
-  const [loading, setLoading] = useState(!demo);
-  const [loadError, setLoadError] = useState("");
+  const {
+    documents,
+    guide,
+    loading,
+    error: loadError,
+    reload,
+  } = useRepositoryDocuments(card, demo);
   const [view, setView] = useState<CardView>("flow");
   const [error, setError] = useState("");
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
@@ -78,7 +67,6 @@ export function Detail({
   const [tagText, setTagText] = useState(card.tags.join(", "));
   const [version, setVersion] = useState(card.version);
   const [saved, setSaved] = useState(false);
-  const [retry, setRetry] = useState(0);
   const tags = tagText
     .split(/[,，、]/u)
     .map((tag) => tag.trim())
@@ -96,32 +84,6 @@ export function Detail({
     dialog.current?.showModal();
     return () => dialog.current?.close();
   }, []);
-  useEffect(() => {
-    if (demo) return;
-    const controller = new AbortController();
-    setLoading(true);
-    setLoadError("");
-    void jsonRequest(`/api/board/${card.repoId}/documents?refresh=${retry}`, {
-      signal: controller.signal,
-    })
-      .then((data) => {
-        const response = guideSchema
-          .extend({ documents: z.array(documentSchema) })
-          .parse(data);
-        if (!controller.signal.aborted) {
-          setDocuments(response.documents);
-          setGuide(response);
-        }
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted)
-          setLoadError(e instanceof Error ? e.message : "無法讀取文件");
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, [card.repoId, demo, retry]);
   const projectError = guide.errors.find((error) =>
     error.startsWith("project.json "),
   );
@@ -254,7 +216,7 @@ export function Detail({
           type="button"
           className="mc-button text-button"
           aria-label="重新讀取"
-          onClick={() => setRetry((n) => n + 1)}
+          onClick={reload}
           disabled={loading || demo}
         >
           <RefreshCw size={14} aria-hidden="true" /> <span>重新讀取</span>

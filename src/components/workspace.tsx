@@ -14,10 +14,14 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  Route,
   Search,
   Terminal,
 } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { workspaceHref, workspaceView } from "@/lib/workspace-navigation";
 import { z } from "zod";
 import { demoCards } from "@/lib/demo";
 import { jsonRequest } from "@/lib/http-client";
@@ -34,6 +38,7 @@ import { Detail } from "./detail";
 import { Github } from "./github-icon";
 import { KanbanBoard } from "./kanban-board";
 import { ThemeToggle } from "./theme-toggle";
+import { WorkflowWorkspace } from "./workflow-workspace";
 
 const cardSchema = z.object({
   repoId: z.string(),
@@ -77,7 +82,11 @@ export function Workspace({
   const [search, setSearch] = useState("");
   const [visibility, setVisibility] = useState("all");
   const [language, setLanguage] = useState("all");
-  const [view, setView] = useState<"board" | "agents">("board");
+  const pathname = usePathname();
+  const query = useSearchParams();
+  const router = useRouter();
+  const view = workspaceView(query.get("view"));
+  const selectedRepo = query.get("repo");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [collapsedColumns, setCollapsedColumns] = useState(
     () => new Set<Status>(["legacy"]),
@@ -251,25 +260,26 @@ export function Workspace({
           </div>
         </div>
         <nav aria-label="主要導覽">
-          <button
-            type="button"
-            className={view === "board" ? "mc-button nav-item active" : "mc-button nav-item"}
-            aria-label={`Repositories，${cards.length} 個 repo`}
-            onClick={() => setView("board")}
-          >
-            <LayoutGrid size={18} />
-            <span className="nav-label">Repositories</span>
-            <span className="nav-count">{cards.length}</span>
-          </button>
-          <button
-            type="button"
-            className={view === "agents" ? "mc-button nav-item active" : "mc-button nav-item"}
-            aria-label="Agent access"
-            onClick={() => setView("agents")}
-          >
-            <Terminal size={18} />
-            <span className="nav-label">Agent access</span>
-          </button>
+          {([
+            { id: "board", label: "Repositories", Icon: LayoutGrid },
+            { id: "workflows", label: "專案流程", Icon: Route },
+            { id: "agents", label: "Agent access", Icon: Terminal },
+          ] as const).map(({ id, label, Icon }) => (
+            <Link
+              key={id}
+              href={workspaceHref(pathname, id, id === view ? selectedRepo : null)}
+              scroll={false}
+              prefetch={false}
+              className={view === id ? "mc-button nav-item active" : "mc-button nav-item"}
+              aria-label={id === "board" ? `Repositories，${cards.length} 個 repo` : label}
+              aria-current={view === id ? "page" : undefined}
+              title={label}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span className="nav-label">{label}</span>
+              {id === "board" && <span className="nav-count">{cards.length}</span>}
+            </Link>
+          ))}
         </nav>
         <div className="sidebar-note">
           <Lock size={17} />
@@ -310,7 +320,7 @@ export function Workspace({
             <span>Workspace</span>
             <ChevronDown size={14} />
             <strong>
-              {view === "board" ? "Repositories" : "Agent access"}
+              {view === "workflows" ? "專案流程" : view === "board" ? "Repositories" : "Agent access"}
             </strong>
           </div>
           <div className="topbar-actions">
@@ -331,6 +341,15 @@ export function Workspace({
         ) : null}
         {view === "agents" ? (
           <AgentPanel demo={demo} />
+        ) : view === "workflows" ? (
+          <WorkflowWorkspace
+            cards={cards}
+            selectedRepo={selectedRepo}
+            onSelectRepo={(fullName) => router.push(workspaceHref(pathname, "workflows", fullName), { scroll: false })}
+            demo={demo}
+            loading={loading}
+            error={error}
+          />
         ) : (
           <>
             <section className="board-heading">

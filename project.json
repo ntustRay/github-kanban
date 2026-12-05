@@ -11,6 +11,10 @@
       "purpose": "顯示卡片詳情與專案指南"
     },
     {
+      "path": "src/components/workflow-workspace.tsx",
+      "purpose": "從主站的專案流程頁選擇 repo，查看程式流程與 GitHub Actions"
+    },
+    {
       "path": "src/lib/board.ts",
       "purpose": "同步卡片並保存每個人的看板狀態"
     },
@@ -32,7 +36,7 @@
         {
           "label": "在看板按「同步 GitHub」",
           "path": "src/components/workspace.tsx",
-          "line": 359
+          "line": 378
         },
         {
           "label": "分頁讀取目前帳號可存取的 repositories",
@@ -53,12 +57,22 @@
     },
     {
       "id": "read-project-workflow",
-      "title": "從卡片找到專案流程的原始碼",
+      "title": "從主選單找到專案流程的原始碼",
       "steps": [
         {
-          "label": "點選 repo 卡片開啟詳情",
-          "path": "src/components/kanban-board.tsx",
-          "line": 78
+          "label": "在桌面側欄或手機頂部主選單開啟「專案流程」",
+          "path": "src/components/workspace.tsx",
+          "line": 265
+        },
+        {
+          "label": "從「GitHub 專案」選取 repo，網址記下它的完整名稱",
+          "path": "src/components/workflow-workspace.tsx",
+          "line": 88
+        },
+        {
+          "label": "以選定 repo 的 ID 讀取文件與流程",
+          "path": "src/lib/use-repository-documents.ts",
+          "line": 38
         },
         {
           "label": "確認目前帳號有權讀取這個 repo",
@@ -89,7 +103,7 @@
         {
           "label": "送出新狀態和目前的卡片版本",
           "path": "src/components/workspace.tsx",
-          "line": 174
+          "line": 183
         },
         {
           "label": "比對版本，若其他視窗或 Agent 已修改卡片，就提示重新載入",
@@ -104,7 +118,7 @@
         {
           "label": "看板顯示儲存成功的專案名稱",
           "path": "src/components/workspace.tsx",
-          "line": 181
+          "line": 190
         }
       ]
     }

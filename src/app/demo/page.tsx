@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import Loading from "../loading";
 import { PublicAnalytics } from "@/components/public-analytics";
 import { Workspace } from "@/components/workspace";
 import { demoDescription, demoUrl, siteName } from "@/lib/public-site";
@@ -49,7 +51,9 @@ export default function Demo() {
         {JSON.stringify(structuredData).replaceAll("<", "\\u003c")}
       </script>
       <PublicAnalytics />
-      <Workspace user={{ name: "Demo workspace", image: null }} demo />
+      <Suspense fallback={<Loading />}>
+        <Workspace user={{ name: "Demo workspace", image: null }} demo />
+      </Suspense>
     </>
   );
 }

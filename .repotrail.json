@@ -2,13 +2,13 @@
   "publishWorkflow": true,
   "annotations": [
     {
-      "from": "src/components",
+      "from": "src/lib",
       "to": "src/app",
       "kind": "http",
-      "label": "開啟卡片時請求文件與流程",
+      "label": "卡片與主站專案流程共用文件請求，依選取的 repo 讀取文件與流程",
       "evidence": {
-        "path": "src/components/detail.tsx",
-        "fragment": "void jsonRequest(`/api/board/"
+        "path": "src/lib/use-repository-documents.ts",
+        "fragment": "void jsonRequest(path, { signal: controller.signal })"
       }
     },
     {
