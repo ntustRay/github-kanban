@@ -40,8 +40,10 @@ import {
   priorityLabels,
   type Status,
   statuses,
+  unmaintainedTag,
 } from "@/lib/model";
 import { Github } from "./github-icon";
+import { MaintenanceTagButton } from "./maintenance-tag-button";
 
 type Props = {
   cards: Card[];
@@ -65,6 +67,10 @@ function PriorityBadge({ priority }: { priority: Card["priority"] }) {
 }
 
 function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
+  // The drag preview has no toggle, so it shows all tags.
+  const tags = onOpen
+    ? card.tags.filter((tag) => tag !== unmaintainedTag)
+    : card.tags;
   return (
     <button
       type="button"
@@ -84,16 +90,16 @@ function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
       <span className="card-description">
         {card.description || "尚未提供 repo 描述"}
       </span>
-      {card.tags.length > 0 ? (
+      {tags.length > 0 ? (
         <span className="card-tags">
-          {card.tags.slice(0, 3).map((tag) => (
+          {tags.slice(0, 3).map((tag) => (
             <span className="card-tag" key={tag}>
               {tag}
             </span>
           ))}
-          {card.tags.length > 3 ? (
-            <span className="card-tag" title={card.tags.slice(3).join("、")}>
-              +{card.tags.length - 3}
+          {tags.length > 3 ? (
+            <span className="card-tag" title={tags.slice(3).join("、")}>
+              +{tags.length - 3}
             </span>
           ) : null}
         </span>
@@ -125,6 +131,7 @@ function SortableCard({
   reducedMotion,
   onOpen,
   onPriorityChange,
+  onTagsChange,
   onStatusChange,
   onToggle,
 }: {
@@ -135,6 +142,7 @@ function SortableCard({
   reducedMotion: boolean;
   onOpen: () => void;
   onPriorityChange: (priority: Card["priority"]) => void;
+  onTagsChange: (tags: string[]) => void;
   onStatusChange: (status: Status) => void;
   onToggle: () => void;
 }) {
@@ -216,6 +224,12 @@ function SortableCard({
           {collapsed ? <ChevronRight size={18} /> : <ChevronDown size={18} />}
         </button>
       </div>
+      <MaintenanceTagButton
+        tags={card.tags}
+        disabled={pending || disabled || isDragging}
+        label={`${card.fullName} 的${unmaintainedTag}標籤`}
+        onChange={onTagsChange}
+      />
       <div id={bodyId} hidden={collapsed}>
         <CardContent card={card} onOpen={onOpen} />
         <div className="card-status">
@@ -503,6 +517,9 @@ export function KanbanBoard({
                     onToggle={() => onToggleCard(card.repoId)}
                     onPriorityChange={(priority) => {
                       void onSave(card, { priority }).catch(() => {});
+                    }}
+                    onTagsChange={(tags) => {
+                      void onSave(card, { tags }).catch(() => {});
                     }}
                     onStatusChange={(status) => {
                       void onSave(

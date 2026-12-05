@@ -1,6 +1,6 @@
 {
   "schema": "repotrail/workflow-v1",
-  "snapshotId": "b9a949cfb4b74d69819c59d052bce64d36446a7916460763de8dee502702d4e9",
+  "snapshotId": "e84be5885d10e5f7a575ddbe85c446c9bbcd00a940006590b17312b772b523a2",
   "partial": false,
   "totals": {
     "modules": 9,
@@ -50,10 +50,10 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "imports",
-      "count": 55,
+      "count": 60,
       "evidence": {
-        "path": "src/components/kanban-board.tsx",
-        "line": 33
+        "path": "src/components/agent-panel.tsx",
+        "line": 5
       }
     },
     {
@@ -70,7 +70,7 @@
       "from": "tests",
       "to": "src/lib",
       "kind": "calls",
-      "count": 41,
+      "count": 42,
       "evidence": {
         "path": "tests/card-order.test.ts",
         "line": 22
@@ -90,10 +90,10 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "calls",
-      "count": 28,
+      "count": 29,
       "evidence": {
-        "path": "src/components/kanban-board.tsx",
-        "line": 196
+        "path": "src/components/agent-panel.tsx",
+        "line": 26
       }
     },
     {
@@ -177,7 +177,7 @@
       "reason": "verified",
       "evidence": {
         "path": "src/components/detail.tsx",
-        "line": 95
+        "line": 93
       }
     },
     {

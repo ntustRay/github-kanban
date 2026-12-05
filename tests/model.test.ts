@@ -95,6 +95,15 @@ describe("write contract", () => {
       expect(editSchema.safeParse({ tags, version: 1 }).success).toBe(false);
     }
   });
+  test("preserves custom tags when correcting the old maintenance label", () => {
+    const tags = ["作品集", " 不在維護 ", "TS", "不再維護", "不在維護清單"];
+    expect(editSchema.parse({ tags, version: 0 }).tags).toEqual([
+      "作品集",
+      "不再維護",
+      "TS",
+      "不在維護清單",
+    ]);
+  });
 });
 
 describe("document tab selection", () => {
