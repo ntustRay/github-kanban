@@ -43,7 +43,7 @@ import {
   unmaintainedTag,
 } from "@/lib/model";
 import { Github } from "./github-icon";
-import { MaintenanceTagButton } from "./maintenance-tag-button";
+import { MaintenanceTagCheckbox } from "./maintenance-tag-checkbox";
 
 type Props = {
   cards: Card[];
@@ -224,32 +224,37 @@ function SortableCard({
           {collapsed ? <ChevronRight size={18} /> : <ChevronDown size={18} />}
         </button>
       </div>
-      <MaintenanceTagButton
-        tags={card.tags}
-        disabled={pending || disabled || isDragging}
-        label={`${card.fullName} 的${unmaintainedTag}標籤`}
-        onChange={onTagsChange}
-      />
       <div id={bodyId} hidden={collapsed}>
         <CardContent card={card} onOpen={onOpen} />
-        <div className="card-status">
-          <select className="mc-field"
-            aria-label={`${card.name} 的狀態`}
-            value={card.status}
-            disabled={pending || disabled}
-            onChange={(e) => {
-              const status = statuses.find((item) => item === e.target.value);
-              if (status && status !== card.status) onStatusChange(status);
-            }}
-          >
-            {statuses.map((status) => (
-              <option key={status} value={status}>
-                {labels[status]}
-              </option>
-            ))}
-          </select>
-          <span title={card.reason}>ⓘ</span>
-        </div>
+      </div>
+      <div className="card-controls">
+        {collapsed ? null : (
+          <div className="card-status">
+            <select
+              className="mc-field"
+              aria-label={`${card.name} 的狀態`}
+              value={card.status}
+              disabled={pending || disabled}
+              onChange={(e) => {
+                const status = statuses.find((item) => item === e.target.value);
+                if (status && status !== card.status) onStatusChange(status);
+              }}
+            >
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {labels[status]}
+                </option>
+              ))}
+            </select>
+            <span title={card.reason}>ⓘ</span>
+          </div>
+        )}
+        <MaintenanceTagCheckbox
+          tags={card.tags}
+          disabled={pending || disabled || isDragging}
+          label={`${card.fullName} 的${unmaintainedTag}標籤`}
+          onChange={onTagsChange}
+        />
       </div>
     </article>
   );

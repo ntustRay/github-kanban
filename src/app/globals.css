@@ -959,12 +959,19 @@ html:has(.workspace)::-webkit-scrollbar,
 .card-note > svg {
   flex-shrink: 0;
 }
-.card-status {
+.card-controls {
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 10px 0 5px;
+  column-gap: 12px;
+  padding: 0 12px 0 6px;
+}
+.card-status {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
   color: var(--muted);
   font-size: 14px;
 }
@@ -1301,26 +1308,32 @@ html:has(.workspace)::-webkit-scrollbar,
 .maintenance-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 3px 9px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--paper);
+  gap: 8px;
+  min-height: 44px;
   color: var(--ink);
   font-size: 13px;
-  line-height: 1.4;
+  white-space: nowrap;
 }
-.maintenance-tag[aria-pressed="true"] {
-  background: var(--blue-light);
-  border-color: var(--blue);
-  color: var(--blue);
+.maintenance-tag input {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+  cursor: pointer;
 }
-.maintenance-tag:hover:enabled {
-  border-color: var(--blue);
+.maintenance-tag input:disabled {
+  cursor: default;
 }
-.repo-card > .maintenance-tag {
-  margin: 1px 10px 7px;
+.card-controls > .maintenance-tag {
+  margin-inline-start: auto;
+}
+@media (pointer: coarse) {
+  .maintenance-tag input {
+    inline-size: 28px;
+    block-size: 28px;
+  }
 }
 .detail-notes > .maintenance-tag {
   align-self: flex-start;
