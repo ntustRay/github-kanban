@@ -2,7 +2,13 @@ import { z } from "zod";
 import { HttpError } from "./api";
 import { pool } from "./db";
 import { accessibleRepo, githubToken, listRepositories } from "./github";
-import { type Card, type CardEdit, classify, type Status } from "./model";
+import {
+  type Card,
+  type CardEdit,
+  classify,
+  normalizeTags,
+  type Status,
+} from "./model";
 
 type Row = {
   repo_id: string;
@@ -37,7 +43,7 @@ export function toCard(row: Row): Card {
     status: row.status,
     notes: row.notes,
     priority: row.priority,
-    tags: row.tags,
+    tags: normalizeTags(row.tags),
     reason: row.reason,
     source: row.source,
     position: row.position,
@@ -145,7 +151,7 @@ export async function updateCard(
     const notes = edit.notes ?? row.notes;
     const position = edit.position ?? row.position;
     const priority = edit.priority === undefined ? row.priority : edit.priority;
-    const tags = edit.tags ?? row.tags;
+    const tags = edit.tags ?? normalizeTags(row.tags);
     const tagsChanged =
       tags.length !== row.tags.length ||
       tags.some((tag, index) => tag !== row.tags[index]);

@@ -36,6 +36,20 @@ export const priorityLabels: Record<Priority, string> = {
 export const prioritySchema = z.enum(priorities).nullable();
 export const maxTags = 8;
 export const maxTagLength = 24;
+export const unmaintainedTag = "不再維護";
+
+export function normalizeTags(tags: string[]): string[] {
+  const seen = new Set<string>();
+  return tags
+    .map((tag) => (tag === "不在維護" ? unmaintainedTag : tag))
+    .filter((tag) => {
+      const key = tag.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
 export const tagsSchema = z
   .array(
     z
@@ -46,15 +60,7 @@ export const tagsSchema = z
       .regex(/^[^,，、\p{Cc}]+$/u, "標籤不可包含分隔符號或控制字元"),
   )
   .max(maxTags, `最多 ${maxTags} 個標籤`)
-  .transform((tags) => {
-    const seen = new Set<string>();
-    return tags.filter((tag) => {
-      const key = tag.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  });
+  .transform(normalizeTags);
 
 export const githubRepoSchema = z.object({
   id: z.number().int(),

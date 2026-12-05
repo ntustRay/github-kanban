@@ -1298,10 +1298,33 @@ html:has(.workspace)::-webkit-scrollbar,
   line-height: 1.5;
   margin: 6px 0 8px;
 }
-.detail-tag-preset {
+.maintenance-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.maintenance-tag[aria-pressed="true"] {
+  background: var(--blue-light);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.maintenance-tag:hover:enabled {
+  border-color: var(--blue);
+}
+.repo-card > .maintenance-tag {
+  margin: 1px 10px 7px;
+}
+.detail-notes > .maintenance-tag {
   align-self: flex-start;
   margin-bottom: 16px;
-  min-height: 32px;
 }
 .classification {
   font-size: 10px;
