@@ -4,6 +4,7 @@ import {
   ExternalLink,
   FileText,
   Lock,
+  Plus,
   RefreshCw,
   Save,
   X,
@@ -28,6 +29,7 @@ import {
   tagsSchema,
 } from "@/lib/model";
 
+const unmaintainedTag = "不在維護";
 const documentSchema = z.object({
   name: z.string(),
   path: z.string().nullable(),
@@ -61,6 +63,11 @@ export function Detail({
   const [version, setVersion] = useState(card.version);
   const [saved, setSaved] = useState(false);
   const [retry, setRetry] = useState(0);
+  const tags = tagText
+    .split(/[,，、]/u)
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+  const hasUnmaintainedTag = tags.includes(unmaintainedTag);
   const dirty =
     notes !== card.notes ||
     status !== card.status ||
@@ -106,9 +113,7 @@ export function Detail({
       setError("其他視窗或 Agent 已更新此卡片，請重新開啟卡片後再儲存");
       return;
     }
-    const parsedTags = tagsSchema.safeParse(
-      tagText.split(/[,，、]/u).filter((tag) => tag.trim()),
-    );
+    const parsedTags = tagsSchema.safeParse(tags);
     if (!parsedTags.success) {
       setError(parsedTags.error.issues[0]?.message ?? "請檢查標籤內容");
       return;
@@ -310,6 +315,26 @@ export function Detail({
           <p className="detail-tags-help" id="repo-tags-help">
             用逗號分隔，最多 {maxTags} 個標籤。
           </p>
+          <button
+            type="button"
+            className="mc-button secondary detail-tag-preset"
+            aria-pressed={hasUnmaintainedTag}
+            disabled={saving || (!hasUnmaintainedTag && tags.length >= maxTags)}
+            onClick={() => {
+              const next = hasUnmaintainedTag
+                ? tags.filter((tag) => tag !== unmaintainedTag)
+                : [...tags, unmaintainedTag];
+              setTagText(next.join(", "));
+              setSaved(false);
+            }}
+          >
+            {hasUnmaintainedTag ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Plus size={14} aria-hidden="true" />
+            )}
+            {unmaintainedTag}
+          </button>
           <label htmlFor="repo-notes">備註</label>
           <textarea className="mc-field"
             id="repo-notes"

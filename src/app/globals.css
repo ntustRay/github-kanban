@@ -1290,7 +1290,12 @@ html:has(.workspace)::-webkit-scrollbar,
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
-  margin: 6px 0 16px;
+  margin: 6px 0 8px;
+}
+.detail-tag-preset {
+  align-self: flex-start;
+  margin-bottom: 16px;
+  min-height: 32px;
 }
 .classification {
   font-size: 10px;
