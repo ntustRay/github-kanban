@@ -1,6 +1,6 @@
 {
   "schema": "repotrail/workflow-v1",
-  "snapshotId": "37aaa07ef7078fb2f437dc998475f742367be980276391cd8d890ee0d187d05d",
+  "snapshotId": "81db90cc860d1501f84d6ab50283b5cbe362940cf05fa4f7117a70bbbff405be",
   "partial": false,
   "totals": {
     "modules": 9,
@@ -50,7 +50,7 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "imports",
-      "count": 55,
+      "count": 60,
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 5
@@ -70,7 +70,7 @@
       "from": "tests",
       "to": "src/lib",
       "kind": "calls",
-      "count": 41,
+      "count": 42,
       "evidence": {
         "path": "tests/card-order.test.ts",
         "line": 22
@@ -90,7 +90,7 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "calls",
-      "count": 28,
+      "count": 29,
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 26
@@ -177,7 +177,7 @@
       "reason": "verified",
       "evidence": {
         "path": "src/components/detail.tsx",
-        "line": 95
+        "line": 93
       }
     },
     {

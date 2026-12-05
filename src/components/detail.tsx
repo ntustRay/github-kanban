@@ -4,7 +4,6 @@ import {
   ExternalLink,
   FileText,
   Lock,
-  Plus,
   RefreshCw,
   Save,
   X,
@@ -29,10 +28,10 @@ import {
   statuses,
   tagsSchema,
 } from "@/lib/model";
+import { MaintenanceTagButton } from "./maintenance-tag-button";
 import { ProjectGuide } from "./project-guide";
 import { RepositoryWorkflows } from "./repository-workflows";
 
-const unmaintainedTag = "不在維護";
 const documentSchema = z.object({
   name: z.string(),
   path: z.string().nullable(),
@@ -73,7 +72,6 @@ export function Detail({
     .split(/[,，、]/u)
     .map((tag) => tag.trim())
     .filter(Boolean);
-  const hasUnmaintainedTag = tags.includes(unmaintainedTag);
   const dirty =
     notes !== card.notes ||
     status !== card.status ||
@@ -360,26 +358,14 @@ export function Detail({
           <p className="detail-tags-help" id="repo-tags-help">
             用逗號分隔，最多 {maxTags} 個標籤。
           </p>
-          <button
-            type="button"
-            className="mc-button secondary detail-tag-preset"
-            aria-pressed={hasUnmaintainedTag}
-            disabled={saving || (!hasUnmaintainedTag && tags.length >= maxTags)}
-            onClick={() => {
-              const next = hasUnmaintainedTag
-                ? tags.filter((tag) => tag !== unmaintainedTag)
-                : [...tags, unmaintainedTag];
+          <MaintenanceTagButton
+            tags={tags}
+            disabled={saving}
+            onChange={(next) => {
               setTagText(next.join(", "));
               setSaved(false);
             }}
-          >
-            {hasUnmaintainedTag ? (
-              <Check size={14} aria-hidden="true" />
-            ) : (
-              <Plus size={14} aria-hidden="true" />
-            )}
-            {unmaintainedTag}
-          </button>
+          />
           <label htmlFor="repo-notes">備註</label>
           <textarea
             className="mc-field"
