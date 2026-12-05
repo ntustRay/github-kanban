@@ -19,6 +19,31 @@
 - 版本衝突回傳 `409`，修改紀錄區分 human / agent。
 - `/demo` 可試用，不會讀取或儲存真實 repo 資料。
 
+## 專案指南與 Workflows
+
+開啟卡片會從 default branch 讀取下列資料。可在 `/demo` 開啟 `github-kanban` 卡片試用。舊 repo 照常預覽 Markdown。
+
+| 來源 | 卡片內容 |
+| --- | --- |
+| 根目錄 `project.json` | v1 專案類型、程式入口、可複製的指令。路徑使用相對於 repo 的檔案路徑。 |
+| `.repotrail/workflow.json` | RepoTrail 的 snapshotId、模組、calls／imports、註解核對狀態和來源行號。 |
+| `.github/workflows/*.yml` 或 `*.yaml` | 最多 25 份 GitHub Actions 定義的觸發事件、job ID 與 needs。 |
+
+先在執行 CodeGraph 的環境啟用支援 workflow 匯出的 RepoTrail，設定 `.repotrail.json` 的 `publishWorkflow` 為 `true`。首次執行 `codegraph init --yes --local-only`，後續執行 `codegraph sync`。提交更新後的 `.repotrail/workflow.json`，看板即可讀取。完整索引保存在本機。Actions YAML 由看板直接讀取，只需原有的 Contents 讀取權限。
+
+## 以同一份格式建立新 repo
+
+先準備 Git、Bun、Python 3.10+、CodeGraph 1.6.7，並為該 runtime 啟用支援 `publishWorkflow` 的 RepoTrail。從本 repo 根目錄執行，目標目錄須尚未建立。
+
+```sh
+bun run new-repo ../my-library --kind library --description "我的共用套件"
+bun run new-repo ../my-site --kind web-app --description "我的網站"
+```
+
+指令會產生可執行的範例、三份 Markdown、project.json、CI 與 RepoTrail 設定，執行測試、build 和真正的 codegraph init，再建立第一個本機 commit。產生的 repo 可獨立使用。將它正常推到有授權給看板的空 GitHub repo，即可開卡讀取。
+
+建立器會在新 repo 啟用 `.githooks/pre-commit`，以 Git index 驗證即將提交的檔案。之後重新 clone 可用 `git config --local core.hooksPath .githooks` 啟用。GitHub Actions 會檢查根 commit 和目前 commit。GitHub 上另行建立的 repo 需採用本模板或自行加入相同的檢查。
+
 ## 本機開發
 
 1. 安裝 Bun 1.4.4 與 Node.js 22+。

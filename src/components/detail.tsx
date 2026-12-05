@@ -13,7 +13,8 @@ import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { z } from "zod";
-import { demoDocuments } from "@/lib/demo";
+import { demoDocuments, demoGuide } from "@/lib/demo";
+import { emptyGuide, guideSchema } from "@/lib/guide-model";
 import { jsonRequest } from "@/lib/http-client";
 import {
   type Card,
@@ -28,6 +29,8 @@ import {
   statuses,
   tagsSchema,
 } from "@/lib/model";
+import { ProjectGuide } from "./project-guide";
+import { RepositoryWorkflows } from "./repository-workflows";
 
 const unmaintainedTag = "不在維護";
 const documentSchema = z.object({
@@ -52,6 +55,9 @@ export function Detail({
   const dialog = useRef<HTMLDialogElement>(null);
   const [documents, setDocuments] = useState<Document[]>(
     demo ? demoDocuments : [],
+  );
+  const [guide, setGuide] = useState(
+    demo && card.repoId === "9" ? demoGuide : emptyGuide,
   );
   const [loading, setLoading] = useState(!demo);
   const [error, setError] = useState("");
@@ -90,10 +96,13 @@ export function Detail({
       signal: controller.signal,
     })
       .then((data) => {
-        const docs = z
-          .object({ documents: z.array(documentSchema) })
-          .parse(data).documents;
-        setDocuments(docs);
+        const response = guideSchema
+          .extend({ documents: z.array(documentSchema) })
+          .parse(data);
+        if (!controller.signal.aborted) {
+          setDocuments(response.documents);
+          setGuide(response);
+        }
       })
       .catch((e) => {
         if (!controller.signal.aborted)
@@ -104,7 +113,28 @@ export function Detail({
       });
     return () => controller.abort();
   }, [card.repoId, demo, retry]);
-  const tab = documentTabName(documents, selectedTab);
+  const projectError = guide.errors.find((error) =>
+    error.startsWith("project.json "),
+  );
+  const hasProject = Boolean(guide.project || projectError);
+  const hasFlows = Boolean(
+    guide.repoTrail ||
+      guide.actionCount ||
+      guide.errors.some((error) => error !== projectError),
+  );
+  const tabs = [
+    ...(hasProject ? ["專案指南"] : []),
+    ...(hasFlows ? ["Workflows"] : []),
+    "TODO.md",
+    "README.md",
+    "AGENTS.md",
+  ];
+  const tab =
+    selectedTab && tabs.includes(selectedTab)
+      ? selectedTab
+      : hasProject
+        ? "專案指南"
+        : documentTabName(documents, null);
   const active = documents.find((d) => d.name === tab);
   async function save() {
     setSaved(false);
@@ -191,8 +221,9 @@ export function Detail({
             </button>
           </div>
           <div className="document-tabs" role="tablist" aria-label="Repo 文件">
-            {["TODO.md", "README.md", "AGENTS.md"].map((name) => (
-              <button className="mc-button"
+            {tabs.map((name) => (
+              <button
+                className="mc-button"
                 type="button"
                 key={name}
                 role="tab"
@@ -202,8 +233,9 @@ export function Detail({
                 onClick={() => setSelectedTab(name)}
               >
                 {name}
-                {documents.find((d) => d.name === name)?.content !== null &&
-                documents.length > 0 ? (
+                {documents.some(
+                  (d) => d.name === name && d.content !== null,
+                ) ? (
                   <span className="blue-dot" />
                 ) : null}
               </button>
@@ -222,6 +254,16 @@ export function Detail({
                 </span>
                 正在讀取文件…
               </div>
+            ) : tab === "專案指南" ? (
+              guide.project ? (
+                <ProjectGuide project={guide.project} repoUrl={card.url} />
+              ) : (
+                <p className="markdown" role="alert">
+                  {projectError}
+                </p>
+              )
+            ) : tab === "Workflows" ? (
+              <RepositoryWorkflows guide={guide} repoUrl={card.url} />
             ) : active?.content !== null && active?.content !== undefined ? (
               <>
                 <div className="document-path">{active.path}</div>
@@ -264,7 +306,8 @@ export function Detail({
         <aside className="detail-notes">
           <h2>看板資料</h2>
           <label htmlFor="repo-status">狀態</label>
-          <select className="mc-field"
+          <select
+            className="mc-field"
             id="repo-status"
             value={status}
             disabled={saving}
@@ -282,7 +325,8 @@ export function Detail({
           </select>
           <p className="classification">{card.reason}</p>
           <label htmlFor="repo-priority">優先級</label>
-          <select className="mc-field"
+          <select
+            className="mc-field"
             id="repo-priority"
             value={priority ?? ""}
             disabled={saving}
@@ -301,7 +345,8 @@ export function Detail({
           <label className="detail-tags-label" htmlFor="repo-tags">
             標籤
           </label>
-          <input className="mc-field"
+          <input
+            className="mc-field"
             id="repo-tags"
             aria-describedby="repo-tags-help"
             value={tagText}
@@ -336,7 +381,8 @@ export function Detail({
             {unmaintainedTag}
           </button>
           <label htmlFor="repo-notes">備註</label>
-          <textarea className="mc-field"
+          <textarea
+            className="mc-field"
             id="repo-notes"
             rows={12}
             maxLength={20000}

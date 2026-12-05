@@ -1,8 +1,33 @@
+import workflow from "../../.repotrail/workflow.json";
+import manifest from "../../project.json";
+import { guideSchema } from "./guide-model";
 import type { Card, Document } from "./model";
+export const demoGuide = guideSchema.parse({
+  project: manifest,
+  repoTrail: workflow,
+  actions: [
+    {
+      name: "Verify",
+      path: ".github/workflows/ci.yml",
+      events: ["push", "pull_request"],
+      jobs: [{ id: "verify", needs: [] }],
+      error: null,
+    },
+  ],
+  actionCount: 1,
+  errors: [],
+});
 export const demoCards: Card[] = [
   ["8", "old-prototype", "legacy", "保留舊版原型，暫不維護。", "JavaScript"],
   ["1", "new-idea", "backlog", "把想法拆成可執行的第一步。", null],
   ["2", "personal-api", "backlog", "個人 API，等待需求確認。", "TypeScript"],
+  [
+    "9",
+    "github-kanban",
+    "in_progress",
+    "專案指南、RepoTrail 與 CI 流程的實際範例。",
+    "TypeScript",
+  ],
   ["3", "my-project", "in_progress", "實作核心功能與資料流程。", "TypeScript"],
   [
     "4",
@@ -16,10 +41,13 @@ export const demoCards: Card[] = [
   ["7", "legacy-demo", "archive", "早期的練習專案。", "JavaScript"],
 ].map(([id, name, status, description, language]) => ({
   repoId: id ?? "",
-  fullName: `demo/${name}`,
+  fullName: id === "9" ? "ntustRay/github-kanban" : `demo/${name}`,
   name: name ?? "",
   description: description ?? null,
-  url: "https://github.com",
+  url:
+    id === "9"
+      ? "https://github.com/ntustRay/github-kanban"
+      : "https://github.com",
   homepage: null,
   isPrivate: false,
   language: language ?? null,

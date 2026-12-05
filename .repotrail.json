@@ -1,0 +1,25 @@
+{
+  "publishWorkflow": true,
+  "annotations": [
+    {
+      "from": "src/components",
+      "to": "src/app",
+      "kind": "http",
+      "label": "開啟卡片時請求文件與流程",
+      "evidence": {
+        "path": "src/components/detail.tsx",
+        "fragment": "void jsonRequest(`/api/board/"
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/lib",
+      "kind": "read",
+      "label": "文件 API 讀取專案指南與 workflow",
+      "evidence": {
+        "path": "src/app/api/board/[repoId]/documents/route.ts",
+        "fragment": "repositoryGuide(repo, token)"
+      }
+    }
+  ]
+}

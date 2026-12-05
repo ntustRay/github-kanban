@@ -1,0 +1,196 @@
+{
+  "schema": "repotrail/workflow-v1",
+  "snapshotId": "b9a949cfb4b74d69819c59d052bce64d36446a7916460763de8dee502702d4e9",
+  "partial": false,
+  "totals": {
+    "modules": 9,
+    "connections": 12,
+    "annotations": 2
+  },
+  "modules": [
+    {
+      "id": ".",
+      "label": "根目錄"
+    },
+    {
+      "id": ".github",
+      "label": ".github"
+    },
+    {
+      "id": "public",
+      "label": "public"
+    },
+    {
+      "id": "scripts",
+      "label": "scripts"
+    },
+    {
+      "id": "src/app",
+      "label": "src/app"
+    },
+    {
+      "id": "src/components",
+      "label": "src/components"
+    },
+    {
+      "id": "src/lib",
+      "label": "src/lib"
+    },
+    {
+      "id": "starter",
+      "label": "starter"
+    },
+    {
+      "id": "tests",
+      "label": "tests"
+    }
+  ],
+  "connections": [
+    {
+      "from": "src/components",
+      "to": "src/lib",
+      "kind": "imports",
+      "count": 55,
+      "evidence": {
+        "path": "src/components/kanban-board.tsx",
+        "line": 33
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/lib",
+      "kind": "imports",
+      "count": 54,
+      "evidence": {
+        "path": "src/app/api/auth/[...all]/route.ts",
+        "line": 2
+      }
+    },
+    {
+      "from": "tests",
+      "to": "src/lib",
+      "kind": "calls",
+      "count": 41,
+      "evidence": {
+        "path": "tests/card-order.test.ts",
+        "line": 22
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/lib",
+      "kind": "calls",
+      "count": 34,
+      "evidence": {
+        "path": "src/app/api/board/[repoId]/activity/route.ts",
+        "line": 9
+      }
+    },
+    {
+      "from": "src/components",
+      "to": "src/lib",
+      "kind": "calls",
+      "count": 28,
+      "evidence": {
+        "path": "src/components/kanban-board.tsx",
+        "line": 196
+      }
+    },
+    {
+      "from": "tests",
+      "to": "src/lib",
+      "kind": "imports",
+      "count": 22,
+      "evidence": {
+        "path": "tests/card-order.test.ts",
+        "line": 2
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/components",
+      "kind": "imports",
+      "count": 14,
+      "evidence": {
+        "path": "src/app/demo/page.tsx",
+        "line": 2
+      }
+    },
+    {
+      "from": "scripts",
+      "to": "src/lib",
+      "kind": "calls",
+      "count": 12,
+      "evidence": {
+        "path": "scripts/migrate.ts",
+        "line": 12
+      }
+    },
+    {
+      "from": "scripts",
+      "to": "src/lib",
+      "kind": "imports",
+      "count": 10,
+      "evidence": {
+        "path": "scripts/migrate.ts",
+        "line": 3
+      }
+    },
+    {
+      "from": "scripts",
+      "to": "src/app",
+      "kind": "calls",
+      "count": 8,
+      "evidence": {
+        "path": "scripts/verify-db.ts",
+        "line": 96
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/components",
+      "kind": "calls",
+      "count": 7,
+      "evidence": {
+        "path": "src/app/demo/page.tsx",
+        "line": 45
+      }
+    },
+    {
+      "from": "scripts",
+      "to": "src/app",
+      "kind": "imports",
+      "count": 4,
+      "evidence": {
+        "path": "scripts/verify-db.ts",
+        "line": 5
+      }
+    }
+  ],
+  "annotations": [
+    {
+      "from": "src/components",
+      "to": "src/app",
+      "label": "開啟卡片時請求文件與流程",
+      "kind": "http",
+      "state": "current",
+      "reason": "verified",
+      "evidence": {
+        "path": "src/components/detail.tsx",
+        "line": 95
+      }
+    },
+    {
+      "from": "src/app",
+      "to": "src/lib",
+      "label": "文件 API 讀取專案指南與 workflow",
+      "kind": "read",
+      "state": "current",
+      "reason": "verified",
+      "evidence": {
+        "path": "src/app/api/board/[repoId]/documents/route.ts",
+        "line": 16
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { documents, githubGet, listRepositories } from "../src/lib/github";
 import type { Repository } from "../src/lib/model";
+import { repositoryGuide } from "../src/lib/repository-guide";
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -87,5 +89,88 @@ describe("GitHub read boundary", () => {
     mockFetch(() => Response.json({ message: "empty" }, { status: 404 }));
     const docs = await documents(fixture, "fixture");
     expect(docs.every((d) => d.content === null && d.error)).toBe(true);
+  });
+});
+
+describe("repository guide", () => {
+  const file = (content: string) =>
+    Response.json({
+      type: "file",
+      size: Buffer.byteLength(content),
+      encoding: "base64",
+      content: Buffer.from(content).toString("base64"),
+    });
+  const missing = () => Response.json({}, { status: 404 });
+  test("reads the real Kanban manifest, RepoTrail export and Actions on the default branch", async () => {
+    mockFetch((url, init) => {
+      const request = new URL(url);
+      expect(request.searchParams.get("ref")).toBe("feature/demo");
+      expect(init?.method).toBe("GET");
+      const path = request.pathname.split("/contents/")[1];
+      if (path === ".github/workflows")
+        return Response.json([{ name: "ci.yml", type: "file" }]);
+      return file(readFileSync(path, "utf8"));
+    });
+    const guide = await repositoryGuide(
+      { ...fixture, default_branch: "feature/demo" },
+      "fixture",
+    );
+    expect(guide.errors).toEqual([]);
+    expect(guide.project?.entrypoints[0].path).toBe("src/lib/github.ts");
+    expect(guide.repoTrail?.annotations.map((a) => a.state)).toEqual([
+      "current",
+      "current",
+    ]);
+    expect(guide.actions[0]).toMatchObject({
+      name: "Verify",
+      events: ["push", "pull_request"],
+      jobs: [{ id: "verify", needs: [] }],
+      error: null,
+    });
+  });
+  test("legacy repos yield empty optional fields", async () => {
+    mockFetch(missing);
+    expect(await repositoryGuide(fixture, "fixture")).toEqual({
+      project: null,
+      repoTrail: null,
+      actions: [],
+      actionCount: 0,
+      errors: [],
+    });
+  });
+  test("isolates invalid paths, unsupported snapshots and malformed YAML from valid workflows", async () => {
+    mockFetch((url) => {
+      const path = new URL(url).pathname;
+      if (path.endsWith("project.json"))
+        return file(
+          JSON.stringify({
+            schemaVersion: 1,
+            kind: "web-app",
+            commands: {},
+            entrypoints: [{ path: "../escape", purpose: "bad" }],
+          }),
+        );
+      if (path.endsWith("workflow.json"))
+        return file('{"schema":"repotrail/workflow-v9"}');
+      if (path.endsWith("/workflows"))
+        return Response.json(
+          ["bad.yml", "release.yaml"].map((name) => ({ type: "file", name })),
+        );
+      if (path.endsWith("bad.yml")) return file("[:");
+      return file(
+        "on:\n  push:\n    branches: [main]\njobs:\n  build: {}\n  publish:\n    needs: build\n",
+      );
+    });
+    const guide = await repositoryGuide(fixture, "fixture");
+    expect(guide.errors.join(" ")).toContain("entrypoints.0.path");
+    expect(guide.errors.join(" ")).toContain(".repotrail/workflow.json");
+    expect(guide.actions[0].error).toBeTruthy();
+    expect(guide.actions[1]).toMatchObject({
+      events: ["push"],
+      jobs: [
+        { id: "build", needs: [] },
+        { id: "publish", needs: ["build"] },
+      ],
+    });
   });
 });
