@@ -38,7 +38,8 @@ def create(directory, kind, description):
     scripts = {"test": "bun test", "build": f"bun build {entry} --outdir dist"}
     if is_web:
         scripts["dev"] = "bun --hot src/index.html"
-    manifest = {"schemaVersion": 1, "kind": kind, "entrypoints": [{"path": entry, "purpose": purpose}],
+    manifest = {"schemaVersion": 1, "kind": kind, "entrypoints": [{"path": entry, "purpose": purpose},
+                {"path": "agents/architecture/README.md", "purpose": "專案架構與修改流程"}],
                 "commands": {"test": "bun test", "build": "bun run build"}}
     pkg = {"name": name, "version": "0.1.0", "private": True, "type": "module",
            "packageManager": "bun@1.4.4", "scripts": scripts, "devDependencies": {"zod":"4.6.7"}}
@@ -47,11 +48,14 @@ def create(directory, kind, description):
     write(directory, "project.json", json.dumps(manifest, ensure_ascii=False, indent=2) + "\n")
     write(directory, "package.json", json.dumps(pkg, indent=2) + "\n")
     values = {"name": name, "description": description, "start": "bun run dev" if is_web else "bun test"}
+    values["entry"] = entry
+    values["flow"] = ("瀏覽器載入 HTML，頁面的標題與主內容由此檔提供。" if is_web
+                      else "消費端透過 package.json 的 exports 匯入此模組，公開名稱由此處匯出。")
     common = HERE / "common"
     for template in sorted(common.rglob("*")):
         if template.is_file():
             content = template.read_text(encoding="utf-8")
-            content = re.sub(r"\{\{(name|description|start)\}\}", lambda match: values[match[1]], content)
+            content = re.sub(r"\{\{(name|description|start|entry|flow)\}\}", lambda match: values[match[1]], content)
             write(directory, template.relative_to(common), content)
     if is_web:
         write(directory, entry, f'<!doctype html>\n<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{name}</title><main><h1>{name}</h1></main></html>\n')

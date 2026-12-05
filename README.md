@@ -20,6 +20,8 @@
 - 版本衝突回傳 `409`，修改紀錄區分 human / agent。
 - `/demo` 可試用，不會讀取或儲存真實 repo 資料。
 
+架構導覽請見[資料同步、卡片讀取與修改入口](agents/architecture/README.md)。
+
 ## 專案指南與 Workflows
 
 開啟卡片會從 default branch 讀取下列資料。可在 `/demo` 開啟 `github-kanban` 卡片試用。舊 repo 照常預覽 Markdown。

@@ -13,6 +13,10 @@
     {
       "path": "src/lib/board.ts",
       "purpose": "同步卡片並保存每個人的看板狀態"
+    },
+    {
+      "path": "agents/architecture/README.md",
+      "purpose": "專案架構、主要流程與修改入口"
     }
   ],
   "commands": {

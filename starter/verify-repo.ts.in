@@ -30,7 +30,7 @@ function read(path: string) {
   if (!content.trim()) throw new Error("Empty file: " + path);
   return content;
 }
-for (const doc of ["README.md", "TODO.md", "AGENTS.md"]) read(doc);
+for (const doc of ["README.md", "TODO.md", "AGENTS.md", "agents/architecture/README.md"]) read(doc);
 const project = projectSchema.parse(JSON.parse(read("project.json")));
 for (const entry of project.entrypoints) {
   if (!files.has(entry.path))
