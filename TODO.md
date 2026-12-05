@@ -10,3 +10,5 @@
 - [x] Demonstration workspace
 - [x] Verify live GitHub App authorization and repository installation
 - [x] Verify production sign-in, sign-out, session restore, and private repositories
+
+- [x] 提供[專案架構與常見修改入口](agents/architecture/README.md)，並讓新 repo 的第一個 commit 一併包含架構文件。

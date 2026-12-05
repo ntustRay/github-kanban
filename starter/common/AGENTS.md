@@ -2,7 +2,7 @@
 
 ## Project & Repository
 
-{{description}}。從 project.json 的 entrypoints 找入口，下一個可交付項目在 TODO.md。
+{{description}}。從 project.json 的 entrypoints 找入口，下一個可交付項目在 TODO.md。模組職責與修改流程見[專案架構](agents/architecture/README.md)。
 
 ## Setup & Commands
 

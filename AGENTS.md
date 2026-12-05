@@ -19,6 +19,8 @@ The root project.json lists implementation entry points and verification command
 
 ## Structure
 
+Start with the [architecture and change guide](agents/architecture/README.md) for the data owners, read/write paths and verification entry points.
+
 `src/lib/github.ts`: read-only GitHub client. `src/lib/board.ts`: owner-scoped persistence.
 `src/app/api`: browser and agent APIs. `src/components`: board, document viewer, token controls.
 `migrations`: additive schema. `scripts/migrate.ts`: Better Auth and board migrations.

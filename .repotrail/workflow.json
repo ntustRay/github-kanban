@@ -1,6 +1,6 @@
 {
   "schema": "repotrail/workflow-v1",
-  "snapshotId": "b9a949cfb4b74d69819c59d052bce64d36446a7916460763de8dee502702d4e9",
+  "snapshotId": "37aaa07ef7078fb2f437dc998475f742367be980276391cd8d890ee0d187d05d",
   "partial": false,
   "totals": {
     "modules": 9,
@@ -52,8 +52,8 @@
       "kind": "imports",
       "count": 55,
       "evidence": {
-        "path": "src/components/kanban-board.tsx",
-        "line": 33
+        "path": "src/components/agent-panel.tsx",
+        "line": 5
       }
     },
     {
@@ -92,8 +92,8 @@
       "kind": "calls",
       "count": 28,
       "evidence": {
-        "path": "src/components/kanban-board.tsx",
-        "line": 196
+        "path": "src/components/agent-panel.tsx",
+        "line": 26
       }
     },
     {
