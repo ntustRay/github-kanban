@@ -1,6 +1,6 @@
 {
   "schema": "repotrail/workflow-v1",
-  "snapshotId": "a6f6486462d92c8cbda60293065551c8467447ab2261da7b445ae33d736fb621",
+  "snapshotId": "7cdf718a0289384b2cab72f6ea6e712124d282cec570b17a8a786357fe9e5909",
   "partial": false,
   "totals": {
     "modules": 9,
@@ -50,10 +50,20 @@
       "from": "src/components",
       "to": "src/lib",
       "kind": "imports",
-      "count": 64,
+      "count": 65,
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 5
+      }
+    },
+    {
+      "from": "tests",
+      "to": "src/lib",
+      "kind": "calls",
+      "count": 60,
+      "evidence": {
+        "path": "tests/architecture-document.test.tsx",
+        "line": 71
       }
     },
     {
@@ -69,11 +79,11 @@
     {
       "from": "tests",
       "to": "src/lib",
-      "kind": "calls",
-      "count": 51,
+      "kind": "imports",
+      "count": 37,
       "evidence": {
-        "path": "tests/card-order.test.ts",
-        "line": 22
+        "path": "tests/architecture-document.test.tsx",
+        "line": 7
       }
     },
     {
@@ -87,20 +97,10 @@
       }
     },
     {
-      "from": "tests",
-      "to": "src/lib",
-      "kind": "imports",
-      "count": 34,
-      "evidence": {
-        "path": "tests/card-order.test.ts",
-        "line": 2
-      }
-    },
-    {
       "from": "src/components",
       "to": "src/lib",
       "kind": "calls",
-      "count": 29,
+      "count": 32,
       "evidence": {
         "path": "src/components/agent-panel.tsx",
         "line": 26
@@ -113,7 +113,7 @@
       "count": 14,
       "evidence": {
         "path": "src/app/demo/page.tsx",
-        "line": 2
+        "line": 4
       }
     },
     {
@@ -153,7 +153,7 @@
       "count": 7,
       "evidence": {
         "path": "src/app/demo/page.tsx",
-        "line": 45
+        "line": 47
       }
     },
     {
@@ -189,15 +189,15 @@
   ],
   "annotations": [
     {
-      "from": "src/components",
+      "from": "src/lib",
       "to": "src/app",
-      "label": "開啟卡片時請求文件與流程",
+      "label": "卡片與主站專案流程共用文件請求，依選取的 repo 讀取文件與流程",
       "kind": "http",
       "state": "current",
       "reason": "verified",
       "evidence": {
-        "path": "src/components/detail.tsx",
-        "line": 104
+        "path": "src/lib/use-repository-documents.ts",
+        "line": 39
       }
     },
     {

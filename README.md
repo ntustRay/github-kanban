@@ -20,16 +20,17 @@
 - 版本衝突回傳 `409`，修改紀錄區分 human / agent。
 - `/demo` 可試用，不會讀取或儲存真實 repo 資料。
 
-架構導覽請見[資料同步、卡片讀取與修改入口](agents/architecture/README.md)。
+架構導覽請見[資料同步、流程閱讀與修改入口](agents/architecture/README.md)。
 
-## 從卡片閱讀專案流程
+## 從主選單查看專案流程
 
-1. 在看板點選 repo 名稱。卡片預設開啟「專案流程」，從該 repo 的 default branch 讀取資料。
-2. 選一條想了解的流程，依序閱讀步驟。每個步驟都連到對應的 GitHub 檔案，有指定行號時會直接定位到該行。可在 `/demo` 開啟 `github-kanban` 卡片，查看「把 GitHub 專案同步到看板」。
-3. 切換到卡片的「GitHub Actions」分頁，查看 CI 觸發事件與 job 相依圖。點選 job 可看到它等待哪些前置 job，「查看 YAML」會開啟對應的 workflow 檔案。
-4. 切換到「專案資料」可查閱程式入口、驗證指令及 `TODO.md`、`README.md`、`AGENTS.md`。
+1. 在桌面左側欄或手機頂部主選單點「專案流程」。
+2. 在「GitHub 專案」選擇 repository，再從「程式流程」選一條流程。以 `github-kanban` 的「把 GitHub 專案同步到看板」為例，從同步按鈕、讀取 GitHub 到卡片出現在狀態欄，每一步都可點擊來源前往 GitHub 的對應程式碼。
+3. 要了解 CI，選「GitHub Actions」查看觸發事件與 job 相依圖。點選 job 可看到它等待哪些前置 job，「查看 YAML」會開啟對應的 workflow 檔案。
 
-| 來源 | 卡片內容 |
+網址中的 `repo` 使用完整的 `owner/repository`。登入後可直接開啟 [github-kanban 的專案流程](https://github-kanban-ntustray.vercel.app/?view=workflows&repo=ntustRay%2Fgithub-kanban)，或從[公開 demo](https://github-kanban-ntustray.vercel.app/demo?view=workflows&repo=ntustRay%2Fgithub-kanban) 閱讀同一份流程範例。
+
+| 來源 | 可讀取的內容 |
 | --- | --- |
 | 根目錄 `project.json` | v1 專案類型、程式入口、可複製的指令，以及維護者可選填的產品流程 `workflows`。 |
 | `agents/architecture/README.md` | 專案還沒有填寫產品流程時，若 manifest 的 `entrypoints` 已列出這份架構文件，看板會讀取其 Markdown（最多 64 KiB）。 |
@@ -40,17 +41,17 @@
 
 ### 在 project.json 描述產品流程
 
-維護者依照實作核對每個步驟，再把流程加進 v1 manifest 的 `workflows` 陣列。下例節錄自讀取 GitHub 專案指南的流程。
+維護者依照實作核對每個步驟，再把流程加進 v1 manifest 的 `workflows` 陣列。例如可以先描述「選擇 repo」和「讀取流程」兩步。
 
 ```json
 {
   "workflows": [
     {
-      "id": "read-project-guide",
-      "title": "讀取專案指南",
+      "id": "read-project-workflow",
+      "title": "從主選單閱讀專案流程",
       "steps": [
-        { "label": "接收卡片文件請求", "path": "src/app/api/board/[repoId]/documents/route.ts" },
-        { "label": "從預設分支讀取專案資料", "path": "src/lib/repository-guide.ts" }
+        { "label": "從「GitHub 專案」選取 repo", "path": "src/components/workflow-workspace.tsx" },
+        { "label": "從預設分支讀取專案流程", "path": "src/lib/repository-guide.ts" }
       ]
     }
   ]
