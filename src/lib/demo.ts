@@ -1,10 +1,10 @@
-import workflow from "../../.repotrail/workflow.json";
+import repoTrail from "../../.repotrail/workflow.json";
 import manifest from "../../project.json";
 import { guideSchema } from "./guide-model";
 import type { Card, Document } from "./model";
 export const demoGuide = guideSchema.parse({
   project: manifest,
-  repoTrail: workflow,
+  repoTrail,
   actions: [
     {
       name: "Verify",
@@ -25,7 +25,7 @@ export const demoCards: Card[] = [
     "9",
     "github-kanban",
     "in_progress",
-    "專案指南、RepoTrail 與 CI 流程的實際範例。",
+    "開卡查看同步專案、閱讀流程與儲存卡片狀態的步驟和原始碼。",
     "TypeScript",
   ],
   ["3", "my-project", "in_progress", "實作核心功能與資料流程。", "TypeScript"],

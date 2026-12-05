@@ -6,10 +6,24 @@ export const repoPath = z
   .min(1)
   .max(512)
   .regex(
-    /^(?!.*(?:^|\/)\.{1,2}(?:\/|$))[^/\\:\p{Cc}]+(?:\/[^/\\:\p{Cc}]+)*$/u,
+    /^(?![\s\S]*(?:^|\/)\.{1,2}(?:\/|$))[^/\\:\p{Cc}]+(?:\/[^/\\:\p{Cc}]+)*$/u,
     "請填寫 repo 根目錄下的相對檔案路徑",
   );
 const text = z.string().trim().min(1);
+const projectWorkflow = z.object({
+  id: text.max(64),
+  title: text.max(160),
+  steps: z
+    .array(
+      z.object({
+        label: text.max(240),
+        path: repoPath,
+        line: z.number().int().min(1).max(2147483647).optional(),
+      }),
+    )
+    .min(1)
+    .max(32),
+});
 export const projectSchema = z.object({
   schemaVersion: z.literal(1),
   kind: text.max(64),
@@ -26,5 +40,13 @@ export const projectSchema = z.object({
     z.string().regex(/^[a-zA-Z][a-zA-Z0-9:_-]{0,63}$/),
     text.max(512),
   ),
+  workflows: z
+    .array(projectWorkflow)
+    .max(32)
+    .refine(
+      (flows) => new Set(flows.map((flow) => flow.id)).size === flows.length,
+      "流程 id 重複",
+    )
+    .optional(),
 });
 export type Project = z.infer<typeof projectSchema>;

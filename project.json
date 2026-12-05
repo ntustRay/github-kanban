@@ -23,5 +23,90 @@
     "check": "bun run check",
     "test": "bun test",
     "build": "bun run build"
-  }
+  },
+  "workflows": [
+    {
+      "id": "sync-repositories",
+      "title": "把 GitHub 專案同步到看板",
+      "steps": [
+        {
+          "label": "在看板按「同步 GitHub」",
+          "path": "src/components/workspace.tsx",
+          "line": 359
+        },
+        {
+          "label": "分頁讀取目前帳號可存取的 repositories",
+          "path": "src/lib/github.ts",
+          "line": 59
+        },
+        {
+          "label": "為新 repo 建立卡片，既有卡片保留手動設定的狀態與排序",
+          "path": "src/lib/board.ts",
+          "line": 100
+        },
+        {
+          "label": "在各個狀態欄看到同步後的卡片",
+          "path": "src/components/kanban-board.tsx",
+          "line": 497
+        }
+      ]
+    },
+    {
+      "id": "read-project-workflow",
+      "title": "從卡片找到專案流程的原始碼",
+      "steps": [
+        {
+          "label": "點選 repo 卡片開啟詳情",
+          "path": "src/components/kanban-board.tsx",
+          "line": 78
+        },
+        {
+          "label": "確認目前帳號有權讀取這個 repo",
+          "path": "src/app/api/board/[repoId]/documents/route.ts",
+          "line": 13
+        },
+        {
+          "label": "讀取 repo 根目錄的 project.json 取得流程定義",
+          "path": "src/lib/repository-guide.ts",
+          "line": 81
+        },
+        {
+          "label": "在流程步驟中點選來源，前往 GitHub 閱讀實作",
+          "path": "src/components/repository-workflows.tsx",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "id": "save-card-status",
+      "title": "變更卡片狀態並儲存到個人看板",
+      "steps": [
+        {
+          "label": "在卡片的狀態選單選擇新欄位",
+          "path": "src/components/kanban-board.tsx",
+          "line": 240
+        },
+        {
+          "label": "送出新狀態和目前的卡片版本",
+          "path": "src/components/workspace.tsx",
+          "line": 174
+        },
+        {
+          "label": "比對版本，若其他視窗或 Agent 已修改卡片，就提示重新載入",
+          "path": "src/lib/board.ts",
+          "line": 145
+        },
+        {
+          "label": "版本相符時儲存個人狀態，卡片版本加一",
+          "path": "src/lib/board.ts",
+          "line": 159
+        },
+        {
+          "label": "看板顯示儲存成功的專案名稱",
+          "path": "src/components/workspace.tsx",
+          "line": 181
+        }
+      ]
+    }
+  ]
 }

@@ -3,8 +3,10 @@ import {
   Check,
   ExternalLink,
   FileText,
+  GitBranch,
   Lock,
   RefreshCw,
+  Route,
   Save,
   X,
 } from "lucide-react";
@@ -31,6 +33,13 @@ import {
 import { MaintenanceTagCheckbox } from "./maintenance-tag-checkbox";
 import { ProjectGuide } from "./project-guide";
 import { RepositoryWorkflows } from "./repository-workflows";
+
+const cardViews = [
+  { id: "flow", label: "專案流程", Icon: Route },
+  { id: "actions", label: "GitHub Actions", Icon: GitBranch },
+  { id: "details", label: "專案資料", Icon: FileText },
+] as const;
+type CardView = (typeof cardViews)[number]["id"];
 
 const documentSchema = z.object({
   name: z.string(),
@@ -59,6 +68,8 @@ export function Detail({
     demo && card.repoId === "9" ? demoGuide : emptyGuide,
   );
   const [loading, setLoading] = useState(!demo);
+  const [loadError, setLoadError] = useState("");
+  const [view, setView] = useState<CardView>("flow");
   const [error, setError] = useState("");
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const [notes, setNotes] = useState(card.notes);
@@ -89,7 +100,7 @@ export function Detail({
     if (demo) return;
     const controller = new AbortController();
     setLoading(true);
-    setError("");
+    setLoadError("");
     void jsonRequest(`/api/board/${card.repoId}/documents?refresh=${retry}`, {
       signal: controller.signal,
     })
@@ -104,7 +115,7 @@ export function Detail({
       })
       .catch((e) => {
         if (!controller.signal.aborted)
-          setError(e instanceof Error ? e.message : "無法讀取文件");
+          setLoadError(e instanceof Error ? e.message : "無法讀取文件");
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -115,14 +126,8 @@ export function Detail({
     error.startsWith("project.json "),
   );
   const hasProject = Boolean(guide.project || projectError);
-  const hasFlows = Boolean(
-    guide.repoTrail ||
-      guide.actionCount ||
-      guide.errors.some((error) => error !== projectError),
-  );
   const tabs = [
     ...(hasProject ? ["專案指南"] : []),
-    ...(hasFlows ? ["Workflows"] : []),
     "TODO.md",
     "README.md",
     "AGENTS.md",
@@ -202,21 +207,101 @@ export function Detail({
           <Lock size={12} /> Repo 文件唯讀
         </span>
       </div>
-      <div className="detail-body">
+      <div className="card-view-bar">
+        <div className="card-view-tabs" role="tablist" aria-label="專案檢視">
+          {cardViews.map(({ id: item, label, Icon }, index) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              id={`card-tab-${item}`}
+              aria-selected={view === item}
+              aria-controls={`card-panel-${item}`}
+              tabIndex={view === item ? 0 : -1}
+              onClick={() => setView(item)}
+              onKeyDown={(event) => {
+                let next: typeof view;
+                switch (event.key) {
+                  case "ArrowLeft":
+                    next =
+                      cardViews[
+                        (index + cardViews.length - 1) % cardViews.length
+                      ].id;
+                    break;
+                  case "ArrowRight":
+                    next = cardViews[(index + 1) % cardViews.length].id;
+                    break;
+                  case "Home":
+                    next = "flow";
+                    break;
+                  case "End":
+                    next = "details";
+                    break;
+                  default:
+                    return;
+                }
+                event.preventDefault();
+                setView(next);
+                document.getElementById(`card-tab-${next}`)?.focus();
+              }}
+            >
+              <Icon size={17} aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="mc-button text-button"
+          aria-label="重新讀取"
+          onClick={() => setRetry((n) => n + 1)}
+          disabled={loading || demo}
+        >
+          <RefreshCw size={14} aria-hidden="true" /> <span>重新讀取</span>
+        </button>
+      </div>
+      {loadError && (
+        <p role="alert" className="card-load-error">
+          {loadError}
+        </p>
+      )}
+      {(["flow", "actions"] as const).map((item) => (
+        <div
+          key={item}
+          role="tabpanel"
+          id={`card-panel-${item}`}
+          aria-labelledby={`card-tab-${item}`}
+          hidden={view !== item}
+        >
+          {loading ? (
+            <div className="document-loading" role="status">
+              <RefreshCw className="spin" size={19} />
+              正在讀取流程…
+            </div>
+          ) : (
+            !loadError && (
+              <RepositoryWorkflows
+                view={item === "flow" ? "project" : "actions"}
+                guide={guide}
+                repoUrl={card.url}
+              />
+            )
+          )}
+        </div>
+      ))}
+      <div
+        role="tabpanel"
+        className="detail-body"
+        id="card-panel-details"
+        aria-labelledby="card-tab-details"
+        hidden={view !== "details"}
+      >
         <section className="documents">
           <div className="section-heading">
             <h2>
               <FileText size={17} />
               Repo 文件
             </h2>
-            <button
-              type="button"
-              className="mc-button text-button"
-              onClick={() => setRetry((n) => n + 1)}
-              disabled={loading || demo}
-            >
-              重新讀取
-            </button>
           </div>
           <div className="document-tabs" role="tablist" aria-label="Repo 文件">
             {tabs.map((name) => (
@@ -260,8 +345,6 @@ export function Detail({
                   {projectError}
                 </p>
               )
-            ) : tab === "Workflows" ? (
-              <RepositoryWorkflows guide={guide} repoUrl={card.url} />
             ) : active?.content !== null && active?.content !== undefined ? (
               <>
                 <div className="document-path">{active.path}</div>

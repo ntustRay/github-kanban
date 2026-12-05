@@ -128,6 +128,32 @@ describe("repository guide", () => {
       error: null,
     });
   });
+  test("reads v1 manifests with or without authored product flows", async () => {
+    const legacy = {
+      schemaVersion: 1 as const,
+      kind: "web-app",
+      entrypoints: [{ path: "src/view.ts", purpose: "UI" }],
+      commands: { test: "bun test" },
+    };
+    const flow = {
+      id: "open-card",
+      title: "開啟專案卡片",
+      steps: [
+        { label: "選擇卡片", path: "src/view.ts", line: 12 },
+        { label: "載入文件", path: "src/docs.ts" },
+      ],
+    };
+    for (const project of [legacy, { ...legacy, workflows: [flow] }]) {
+      mockFetch((url) =>
+        new URL(url).pathname.endsWith("/project.json")
+          ? file(JSON.stringify(project))
+          : missing(),
+      );
+      const guide = await repositoryGuide(fixture, "fixture");
+      expect(guide.errors).toEqual([]);
+      expect(guide.project).toEqual(project);
+    }
+  });
   test("legacy repos yield empty optional fields", async () => {
     mockFetch(missing);
     expect(await repositoryGuide(fixture, "fixture")).toEqual({

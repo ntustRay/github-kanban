@@ -36,6 +36,14 @@ for (const entry of project.entrypoints) {
   if (!files.has(entry.path))
     throw new Error("Missing entrypoint: " + entry.path);
 }
+if (!project.workflows?.length)
+  throw new Error("Define the project workflow in project.json");
+for (const flow of project.workflows) {
+  for (const step of flow.steps) {
+    if (!files.has(step.path))
+      throw new Error("Missing workflow source: " + step.path);
+  }
+}
 const pkg = JSON.parse(read("package.json"));
 for (const command of Object.values(project.commands)) {
   const script = /^bun run ([\w:-]+)$/.exec(command);

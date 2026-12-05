@@ -14,7 +14,7 @@
 - 拖曳或下拉選單修改狀態，搜尋 repo、描述與備註，依語言和可見範圍篩選。
 - 在卡片標題旁或詳情設定優先級（P1 紅、P2 琥珀、P3 藍），在詳情編輯自訂標籤。看板可直接搜尋優先級與標籤。
 - 勾選或取消卡片右下角的「不再維護」方框會立即儲存，收合卡片後也能操作。
-- 開啟卡片優先閱讀 `TODO.md`、`README.md`、`AGENTS.md`；搜尋根目錄、`docs/`、`.github/`，支援大小寫。
+- 在卡片的「專案資料」閱讀 `TODO.md`、`README.md`、`AGENTS.md`。看板從根目錄、`docs/`、`.github/` 尋找文件，支援大小寫。
 - 獨立儲存每人的狀態、備註與欄內排序；同步保留手動修改，儲存失敗還原卡片。
 - Agent read / write token、90 天有效期、即時撤銷、OpenAPI、`llms.txt`、JSON 匯出。
 - 版本衝突回傳 `409`，修改紀錄區分 human / agent。
@@ -22,17 +22,42 @@
 
 架構導覽請見[資料同步、卡片讀取與修改入口](agents/architecture/README.md)。
 
-## 專案指南與 Workflows
+## 從卡片閱讀專案流程
 
-開啟卡片會從 default branch 讀取下列資料。可在 `/demo` 開啟 `github-kanban` 卡片試用。舊 repo 照常預覽 Markdown。
+1. 在看板點選 repo 名稱。卡片預設開啟「專案流程」，從該 repo 的 default branch 讀取資料。
+2. 選一條想了解的流程，依序閱讀步驟。每個步驟都連到對應的 GitHub 檔案，有指定行號時會直接定位到該行。可在 `/demo` 開啟 `github-kanban` 卡片，查看「把 GitHub 專案同步到看板」。
+3. 切換到卡片的「GitHub Actions」分頁，查看 CI 觸發事件與 job 相依圖。點選 job 可看到它等待哪些前置 job，「查看 YAML」會開啟對應的 workflow 檔案。
+4. 切換到「專案資料」可查閱程式入口、驗證指令及 `TODO.md`、`README.md`、`AGENTS.md`。
 
 | 來源 | 卡片內容 |
 | --- | --- |
-| 根目錄 `project.json` | v1 專案類型、程式入口、可複製的指令。路徑使用相對於 repo 的檔案路徑。 |
+| 根目錄 `project.json` | v1 專案類型、程式入口、可複製的指令，以及維護者可選填的產品流程 `workflows`。 |
+| `agents/architecture/README.md` | 專案還沒有填寫產品流程時，若 manifest 的 `entrypoints` 已列出這份架構文件，看板會讀取其 Markdown（最多 64 KiB）。 |
 | `.repotrail/workflow.json` | RepoTrail 的 snapshotId、模組、calls／imports、註解核對狀態和來源行號。 |
 | `.github/workflows/*.yml` 或 `*.yaml` | 最多 25 份 GitHub Actions 定義的觸發事件、job ID 與 needs。 |
 
 先在執行 CodeGraph 的環境啟用支援 workflow 匯出的 RepoTrail，設定 `.repotrail.json` 的 `publishWorkflow` 為 `true`。首次執行 `codegraph init --yes --local-only`，後續執行 `codegraph sync`。提交更新後的 `.repotrail/workflow.json`，看板即可讀取。完整索引保存在本機。Actions YAML 由看板直接讀取，只需原有的 Contents 讀取權限。
+
+### 在 project.json 描述產品流程
+
+維護者依照實作核對每個步驟，再把流程加進 v1 manifest 的 `workflows` 陣列。下例節錄自讀取 GitHub 專案指南的流程。
+
+```json
+{
+  "workflows": [
+    {
+      "id": "read-project-guide",
+      "title": "讀取專案指南",
+      "steps": [
+        { "label": "接收卡片文件請求", "path": "src/app/api/board/[repoId]/documents/route.ts" },
+        { "label": "從預設分支讀取專案資料", "path": "src/lib/repository-guide.ts" }
+      ]
+    }
+  ]
+}
+```
+
+同一 repo 內的流程 `id` 必須唯一。每份 manifest 最多 32 個流程，每個流程依執行順序列出 1–32 個步驟。`path` 填相對於 repo 根目錄的檔案路徑，有明確來源行號時可加上從 1 起算的整數 `line`。舊專案可以沿用原本的 v1 manifest。
 
 ## 以同一份格式建立新 repo
 

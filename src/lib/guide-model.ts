@@ -9,8 +9,16 @@ export const actionSchema = z.object({
   jobs: z.array(z.object({ id: z.string(), needs: z.array(z.string()) })),
   error: z.string().nullable(),
 });
+export const architecturePath = "agents/architecture/README.md";
 export const guideSchema = z.object({
   project: projectSchema.nullable(),
+  architecture: z
+    .object({
+      path: z.literal(architecturePath),
+      content: z.string().max(65536),
+    })
+    .nullable()
+    .optional(),
   repoTrail: trailSchema.nullable(),
   actions: z.array(actionSchema),
   actionCount: z.number().int().nonnegative(),

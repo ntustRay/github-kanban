@@ -41,6 +41,14 @@ def create(directory, kind, description):
     manifest = {"schemaVersion": 1, "kind": kind, "entrypoints": [{"path": entry, "purpose": purpose},
                 {"path": "agents/architecture/README.md", "purpose": "專案架構與修改流程"}],
                 "commands": {"test": "bun test", "build": "bun run build"}}
+    manifest["workflows"] = [{
+        "id": "open-homepage" if is_web else "import-library",
+        "title": "啟動並顯示首頁" if is_web else "從套件名稱匯入公開 API",
+        "steps": [
+            {"label": "啟動 Bun 開發伺服器" if is_web else "依 exports 找到套件入口", "path": "package.json"},
+            {"label": "瀏覽器載入首頁並顯示專案名稱" if is_web else "從模組取得 projectName", "path": entry},
+        ],
+    }]
     pkg = {"name": name, "version": "0.1.0", "private": True, "type": "module",
            "packageManager": "bun@1.4.4", "scripts": scripts, "devDependencies": {"zod":"4.6.7"}}
     if not is_web:

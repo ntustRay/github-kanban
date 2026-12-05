@@ -1,7 +1,11 @@
 import { parseDocument } from "yaml";
 import { z } from "zod";
 import { githubGet } from "./github";
-import type { ActionWorkflow, Guide } from "./guide-model";
+import {
+  type ActionWorkflow,
+  architecturePath,
+  type Guide,
+} from "./guide-model";
 import { HttpError } from "./http-error";
 import type { Repository } from "./model";
 import { projectSchema } from "./project";
@@ -73,6 +77,25 @@ export async function repositoryGuide(
       return null;
     }
   }
+  async function readProject() {
+    const project = await readJson("project.json", projectSchema, 65536);
+    if (
+      project?.workflows?.length ||
+      !project?.entrypoints.some((entry) => entry.path === architecturePath)
+    ) {
+      return { project };
+    }
+    try {
+      const content = await readText(architecturePath, 65536);
+      return {
+        project,
+        architecture: { path: architecturePath, content } as const,
+      };
+    } catch (error) {
+      errors.push(`${architecturePath} — ${explain(error)}`);
+      return { project, architecture: null };
+    }
+  }
   async function readAction(name: string): Promise<ActionWorkflow> {
     const path = workflowDirectory + "/" + name;
     try {
@@ -136,10 +159,10 @@ export async function repositoryGuide(
       return { actions, actionCount: 0 };
     }
   }
-  const [project, repoTrail, workflows] = await Promise.all([
-    readJson("project.json", projectSchema, 65536),
+  const [projectGuide, repoTrail, workflows] = await Promise.all([
+    readProject(),
     readJson(".repotrail/workflow.json", trailSchema, 900000),
     readActions(),
   ]);
-  return { project, repoTrail, ...workflows, errors: errors.sort() };
+  return { ...projectGuide, repoTrail, ...workflows, errors: errors.sort() };
 }
