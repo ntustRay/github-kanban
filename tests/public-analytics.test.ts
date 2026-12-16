@@ -8,7 +8,7 @@ const script = readFileSync(
 );
 const production = "https://github-kanban-ntustray.vercel.app";
 
-function visit(url: string, doNotTrack = "0", referrer = "") {
+function visit(url: string, doNotTrack = "0", referrer = "", accepted = true) {
   const dataLayer: unknown[][] = [];
   const tags: { src: string }[] = [];
   runInNewContext(script, {
@@ -17,14 +17,32 @@ function visit(url: string, doNotTrack = "0", referrer = "") {
       referrer,
       currentScript: { dataset: { measurementId: "G-EXAMPLE123" } },
       createElement: () => ({}),
-      head: { appendChild: (tag: { src: string }) => tags.push(tag) },
+      head: {
+        appendChild(tag: { src: string; onload?: () => void }) {
+          if (tag.src === "/mr-consent-0.1.3.js") tag.onload?.();
+          else tags.push(tag);
+        },
+      },
     },
     location: new URL(url),
     navigator: { doNotTrack },
-    window: { dataLayer },
+    window: {
+      dataLayer,
+      MRConsent: {
+        mountSite(site: string, id: string, start: () => void) {
+          expect(site).toBe("github-kanban");
+          expect(id).toBe("G-EXAMPLE123");
+          if (accepted) start();
+        },
+      },
+    },
   });
   return { dataLayer, tags };
 }
+
+test("does not queue commands or load Google before opt-in", () => {
+  expect(visit(production, "0", "", false)).toEqual({ dataLayer: [], tags: [] });
+});
 
 test("sends one public page view from a clean URL", () => {
   const { dataLayer, tags } = visit(production + "/demo");
