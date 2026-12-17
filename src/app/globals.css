@@ -714,11 +714,60 @@ html:has(.workspace)::-webkit-scrollbar,
   font-size: 14px;
   max-width: 150px;
 }
-.toolbar-hint {
-  margin-left: auto;
-  color: var(--muted);
-  font-size: 13px;
+.npm-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
   white-space: nowrap;
+}
+.npm-filter[aria-pressed="true"] {
+  color: var(--blue);
+  border-color: currentColor;
+  background: var(--blue-light);
+}
+.npm-list {
+  margin: 0 10px 10px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.npm-package {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.npm-package + .npm-package {
+  border-top: 1px solid var(--line);
+}
+.npm-package a {
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
+.npm-list button {
+  min-height: 38px;
+  color: var(--blue);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.npm-package button {
+  flex: none;
+  max-width: 48%;
+}
+.npm-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .kanban {
   display: flex;
@@ -967,8 +1016,20 @@ html:has(.workspace)::-webkit-scrollbar,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 12px;
-  padding: 0 12px 0 6px;
+  column-gap: 8px;
+  padding: 0 10px;
+}
+.card-controls:has(.card-status) {
+  container-type: inline-size;
+}
+@container (width < 310px) {
+  .card-controls .card-status {
+    flex-basis: 100%;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-controls .card-status + .maintenance-tag {
+    margin-inline-start: 0;
+  }
 }
 .card-status {
   display: flex;
@@ -1530,9 +1591,6 @@ html:has(.workspace)::-webkit-scrollbar,
   .board-heading {
     align-items: flex-start;
     flex-direction: column;
-  }
-  .toolbar-hint {
-    display: none;
   }
   .sync-time {
     display: none;

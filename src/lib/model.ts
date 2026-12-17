@@ -37,11 +37,35 @@ export const prioritySchema = z.enum(priorities).nullable();
 export const maxTags = 8;
 export const maxTagLength = 24;
 export const unmaintainedTag = "不再維護";
+export const npmTag = "npm";
+export const npmName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(214)
+  .regex(
+    /^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/,
+    "請輸入套件名稱，例如 @scope/name",
+  );
+export const npmPackagesSchema = z
+  .array(npmName)
+  .max(20, "每張卡最多 20 個套件")
+  .transform((names) => [...new Set(names)]);
+
+export function hasNpmTag(tags: string[]) {
+  return tags.some((tag) => tag.toLowerCase() === npmTag);
+}
 
 export function normalizeTags(tags: string[]): string[] {
   const seen = new Set<string>();
   return tags
-    .map((tag) => (tag === "不在維護" ? unmaintainedTag : tag))
+    .map((tag) =>
+      tag === "不在維護"
+        ? unmaintainedTag
+        : tag.toLowerCase() === npmTag
+          ? npmTag
+          : tag,
+    )
     .filter((tag) => {
       const key = tag.toLowerCase();
       if (seen.has(key)) return false;
@@ -94,6 +118,7 @@ export type Card = {
   notes: string;
   priority: Priority | null;
   tags: string[];
+  npmPackages?: string[];
   reason: string;
   source: "auto" | "manual";
   position: number;
@@ -124,6 +149,7 @@ export const editSchema = z
     notes: z.string().max(20000).optional(),
     priority: prioritySchema.optional(),
     tags: tagsSchema.optional(),
+    npmPackages: npmPackagesSchema.optional(),
     position: z.number().min(-1e12).max(1e12).optional(),
     version: z.number().int().min(0),
   })
@@ -134,8 +160,9 @@ export const editSchema = z
       v.notes !== undefined ||
       v.priority !== undefined ||
       v.tags !== undefined ||
+      v.npmPackages !== undefined ||
       v.position !== undefined,
-    "至少提供狀態、備註、優先級、標籤或排序位置",
+    "至少提供狀態、備註、優先級、標籤、套件或排序位置",
   );
 export type CardEdit = z.infer<typeof editSchema>;
 export type CardChanges = Omit<CardEdit, "version">;

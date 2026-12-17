@@ -21,6 +21,7 @@ type Row = {
     isPrivate: boolean;
     language: string | null;
     pushedAt: string | null;
+    npmPackages?: string[];
   };
   status: Status;
   notes: string;
@@ -99,7 +100,9 @@ export async function syncBoard(userId: string) {
       await client.query(
         `INSERT INTO board_cards(user_id,repo_id,full_name,metadata,status,reason,position)
         VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(user_id,repo_id) DO UPDATE
-        SET full_name=excluded.full_name,metadata=excluded.metadata,visible=true`,
+        SET full_name=excluded.full_name,
+            metadata=excluded.metadata || jsonb_build_object('npmPackages',COALESCE(board_cards.metadata->'npmPackages','[]'::jsonb)),
+            visible=true`,
         [
           userId,
           String(repo.id),
@@ -152,14 +155,27 @@ export async function updateCard(
     const position = edit.position ?? row.position;
     const priority = edit.priority === undefined ? row.priority : edit.priority;
     const tags = edit.tags ?? normalizeTags(row.tags);
+    const previousPackages = row.metadata.npmPackages ?? [];
+    const packages = edit.npmPackages ?? previousPackages;
     const tagsChanged =
+      JSON.stringify(previousPackages) !== JSON.stringify(packages) ||
       tags.length !== row.tags.length ||
       tags.some((tag, index) => tag !== row.tags[index]);
     const result = await client.query<Row>(
       `UPDATE board_cards SET status=$3,notes=$4,position=$5,priority=$6,tags=$7,
+      metadata=jsonb_set(metadata,'{npmPackages}',$8::jsonb),
       source='manual',reason='手動設定',version=version+1,updated_at=now()
       WHERE user_id=$1 AND repo_id=$2 RETURNING ${cardColumns}`,
-      [userId, repoId, status, notes, position, priority, tags],
+      [
+        userId,
+        repoId,
+        status,
+        notes,
+        position,
+        priority,
+        tags,
+        JSON.stringify(packages),
+      ],
     );
     await client.query(
       `INSERT INTO board_activity(user_id,repo_id,actor,old_status,new_status,notes_changed,priority_changed,tags_changed)

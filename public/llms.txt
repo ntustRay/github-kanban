@@ -17,7 +17,8 @@ Board status, notes, priority and tags are stored in Neon PostgreSQL.
   If there are no declared product flows, a manifest entrypoint for agents/architecture/README.md enables the optional architecture field, with path and UTF-8 Markdown content up to 65,536 bytes. Check errors for file read failures.
 - GET /api/board/{repoId}/activity — latest 30 board edits.
 - PATCH /api/board/{repoId} — JSON {"status":"verify","notes":"...","version":0}.
-- Provide version and at least one of status, notes, position, priority or tags.
+- Provide version and at least one of status, notes, position, priority, tags or npmPackages.
+- Include "npm" in tags to mark a package repository. npmPackages replaces the list of up to 20 names (e.g. ["@demo/core", "@demo/cli"]). Removing the tag hides the names but retains them. Send [] to clear the names.
 - priority accepts "p1", "p2", "p3" or null to clear.
 - tags replaces the full list. Use [] to clear it. Provide up to 8 tags, with 24 characters per tag.
 - For 409 conflicts, GET the latest board and merge intentionally before retrying.

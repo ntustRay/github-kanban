@@ -17,8 +17,11 @@ import {
   type Card,
   type CardChanges,
   documentTabName,
+  hasNpmTag,
   labels,
   maxTags,
+  npmPackagesSchema,
+  npmTag,
   priorities,
   priorityLabels,
   type Status,
@@ -65,6 +68,7 @@ export function Detail({
   const [status, setStatus] = useState<Status>(card.status);
   const [priority, setPriority] = useState(card.priority);
   const [tagText, setTagText] = useState(card.tags.join(", "));
+  const [packageText, setPackageText] = useState(card.npmPackages?.join(", ") ?? "");
   const [version, setVersion] = useState(card.version);
   const [saved, setSaved] = useState(false);
   const tags = tagText
@@ -72,6 +76,7 @@ export function Detail({
     .map((tag) => tag.trim())
     .filter(Boolean);
   const dirty =
+    packageText !== (card.npmPackages?.join(", ") ?? "") ||
     notes !== card.notes ||
     status !== card.status ||
     priority !== card.priority ||
@@ -113,14 +118,23 @@ export function Detail({
       setError(parsedTags.error.issues[0]?.message ?? "請檢查標籤內容");
       return;
     }
+    const packages = npmPackagesSchema.safeParse(
+      packageText.split(/[,，、\s]+/u).filter(Boolean),
+    );
+    if (!packages.success) {
+      setError("請用逗號分隔最多 20 個有效的 npm 套件名稱，例如 @scope/name");
+      return;
+    }
     try {
       const updated = await onSave({
         status,
         notes,
         priority,
         tags: parsedTags.data,
+        npmPackages: packages.data,
       });
       setTagText(updated.tags.join(", "));
+      setPackageText(updated.npmPackages?.join(", ") ?? "");
       setVersion(updated.version);
       setSaved(true);
     } catch (e) {
@@ -403,6 +417,28 @@ export function Detail({
           <p className="detail-tags-help" id="repo-tags-help">
             用逗號分隔，最多 {maxTags} 個標籤。
           </p>
+          <MaintenanceTagCheckbox
+            tag={npmTag}
+            tags={tags}
+            disabled={saving}
+            onChange={(next) => {
+              setTagText(next.join(", "));
+              setSaved(false);
+            }}
+          />
+          {(hasNpmTag(tags) || packageText) && <>
+            <label htmlFor="npm-packages">npm 套件名稱</label>
+            <input className="mc-field" id="npm-packages" value={packageText}
+              aria-describedby="npm-help" disabled={saving}
+              placeholder="@scope/core, @scope/cli"
+              onChange={(e) => {
+                setPackageText(e.target.value);
+                setSaved(false);
+              }}/>
+            <p id="npm-help" className="detail-tags-help">
+              用逗號分隔。取消勾選會保留名稱，清空欄位可移除。點選查版本才會向 npm 查詢。
+            </p>
+          </>}
           <MaintenanceTagCheckbox
             tags={tags}
             disabled={saving}

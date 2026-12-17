@@ -28,6 +28,8 @@ import { jsonRequest } from "@/lib/http-client";
 import {
   type Card,
   type CardChanges,
+  hasNpmTag,
+  npmPackagesSchema,
   priorityLabels,
   prioritySchema,
   type Status,
@@ -53,6 +55,7 @@ const cardSchema = z.object({
   notes: z.string(),
   priority: prioritySchema,
   tags: z.array(z.string()),
+  npmPackages: npmPackagesSchema.optional(),
   reason: z.string(),
   source: z.enum(["auto", "manual"]),
   position: z.number(),
@@ -80,6 +83,7 @@ export function Workspace({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [search, setSearch] = useState("");
+  const [npmOnly, setNpmOnly] = useState(false);
   const [visibility, setVisibility] = useState("all");
   const [language, setLanguage] = useState("all");
   const pathname = usePathname();
@@ -203,12 +207,14 @@ export function Workspace({
   }
   const filtered = cards.filter(
     (c) =>
+      (!npmOnly || hasNpmTag(c.tags)) &&
       [
         c.fullName,
         c.description,
         c.notes,
         c.priority && priorityLabels[c.priority],
         ...c.tags,
+        ...(hasNpmTag(c.tags) ? c.npmPackages ?? [] : []),
       ]
         .join(" ")
         .toLowerCase()
@@ -389,7 +395,7 @@ export function Workspace({
               <label className="search">
                 <Search size={17} />
                 <input className="mc-field"
-                  placeholder="搜尋 repo、描述、備註或標籤…"
+                  placeholder="搜尋 repo、套件、備註或標籤…"
                   aria-label="搜尋 repositories"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -429,7 +435,11 @@ export function Workspace({
                     <option key={lang}>{lang}</option>
                   ))}
               </select>
-              <span className="toolbar-hint">拖曳卡片，或使用狀態選單</span>
+              <button type="button" className="mc-button npm-filter" aria-pressed={npmOnly}
+                onClick={() => setNpmOnly(!npmOnly)}>
+                {npmOnly ? <Check size={15} aria-hidden="true"/> : null}
+                只看 npm · {cards.filter(c => hasNpmTag(c.tags)).length}
+              </button>
             </section>
             {error ? (
               <div className="error-banner" role="alert">

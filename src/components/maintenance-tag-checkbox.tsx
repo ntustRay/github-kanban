@@ -11,11 +11,13 @@ function touchesCheckbox(event: TouchEvent<HTMLInputElement>) {
 }
 
 export function MaintenanceTagCheckbox({
+  tag = unmaintainedTag,
   tags,
   disabled,
   label,
   onChange,
 }: {
+  tag?: string;
   tags: string[];
   disabled: boolean;
   label?: string;
@@ -23,18 +25,18 @@ export function MaintenanceTagCheckbox({
 }) {
   const touchStartedInside = useRef(false);
   const current = normalizeTags(tags);
-  const marked = current.includes(unmaintainedTag);
+  const marked = current.includes(tag);
   const atLimit = !marked && current.length >= maxTags;
   return (
     <span
       className="maintenance-tag"
       title={atLimit ? `最多 ${maxTags} 個標籤，請先移除一個` : undefined}
     >
-      <span aria-hidden="true">{unmaintainedTag}</span>
+      <span aria-hidden="true">{tag}</span>
       <input
         className="mc-checkbox"
         type="checkbox"
-        aria-label={label ?? unmaintainedTag}
+        aria-label={label ?? tag}
         checked={marked}
         disabled={disabled || atLimit}
         onTouchStart={(event) => {
@@ -49,8 +51,8 @@ export function MaintenanceTagCheckbox({
         onChange={(event) =>
           onChange(
             event.currentTarget.checked
-              ? [...current, unmaintainedTag]
-              : current.filter((tag) => tag !== unmaintainedTag),
+              ? [...current, tag]
+              : current.filter((item) => item !== tag),
           )
         }
       />
