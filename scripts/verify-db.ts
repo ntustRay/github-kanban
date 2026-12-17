@@ -111,7 +111,8 @@ try {
           position: -1024.5,
           notes: "private note A",
           priority: "p1",
-          tags: [" QA ", "qa", "面試作品"],
+          tags: [" QA ", "qa", "面試作品", "NPM"],
+          npmPackages: ["@demo/core", "@demo/cli"],
           version: 0,
         }),
         context,
@@ -132,6 +133,7 @@ try {
   expect(data.cards[0].status).toBe("backlog");
   expect(data.cards[0].priority).toBeNull();
   expect(data.cards[0].tags).toEqual([]);
+  expect(data.cards[0].npmPackages ?? []).toEqual([]);
   expect(
     (
       await patchCard(
@@ -146,7 +148,8 @@ try {
   expect(synced[0].position).toBe(-2048.25);
   expect(synced[0].version).toBe(2);
   expect(synced[0].priority).toBe("p1");
-  expect(synced[0].tags).toEqual(["QA", "面試作品"]);
+  expect(synced[0].tags).toEqual(["QA", "面試作品", "npm"]);
+  expect(synced[0].npmPackages).toEqual(["@demo/core", "@demo/cli"]);
   const activity = await pool.query(
     "SELECT actor,notes_changed,priority_changed,tags_changed FROM board_activity WHERE user_id=$1 ORDER BY id",
     [a],
@@ -165,6 +168,7 @@ try {
   const { card } = await cleared.json();
   expect(card.priority).toBeNull();
   expect(card.tags).toEqual([]);
+  expect(card.npmPackages).toEqual(["@demo/core", "@demo/cli"]);
   expect(card.notes).toBe("private note A");
   await pool.query(
     "UPDATE board_tokens SET revoked_at=now() WHERE token_hash=$1",

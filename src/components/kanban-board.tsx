@@ -35,7 +35,9 @@ import {
   type Card,
   type CardChanges,
   descriptions,
+  hasNpmTag,
   labels,
+  npmTag,
   priorities,
   priorityLabels,
   type Status,
@@ -44,6 +46,7 @@ import {
 } from "@/lib/model";
 import { Github } from "./github-icon";
 import { MaintenanceTagCheckbox } from "./maintenance-tag-checkbox";
+import { NpmPackage } from "./npm-package";
 
 type Props = {
   cards: Card[];
@@ -69,7 +72,7 @@ function PriorityBadge({ priority }: { priority: Card["priority"] }) {
 function CardContent({ card, onOpen }: { card: Card; onOpen?: () => void }) {
   // The drag preview has no toggle, so it shows all tags.
   const tags = onOpen
-    ? card.tags.filter((tag) => tag !== unmaintainedTag)
+    ? card.tags.filter((tag) => tag !== unmaintainedTag && tag !== npmTag)
     : card.tags;
   return (
     <button
@@ -226,6 +229,13 @@ function SortableCard({
       </div>
       <div id={bodyId} hidden={collapsed}>
         <CardContent card={card} onOpen={onOpen} />
+        {hasNpmTag(card.tags) && (
+          <div className="npm-list">
+            {card.npmPackages?.length ? card.npmPackages.map(name =>
+              <NpmPackage key={name} name={name}/>
+            ) : <button className="npm-add" type="button" onClick={onOpen}>＋ 填寫 npm 套件名稱</button>}
+          </div>
+        )}
       </div>
       <div className="card-controls">
         {collapsed ? null : (
@@ -249,6 +259,13 @@ function SortableCard({
             <span title={card.reason}>ⓘ</span>
           </div>
         )}
+        <MaintenanceTagCheckbox
+          tag={npmTag}
+          tags={card.tags}
+          disabled={pending || disabled || isDragging}
+          label={`${card.fullName} 的 npm 標籤`}
+          onChange={onTagsChange}
+        />
         <MaintenanceTagCheckbox
           tags={card.tags}
           disabled={pending || disabled || isDragging}
