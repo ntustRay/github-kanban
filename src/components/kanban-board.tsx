@@ -57,7 +57,7 @@ type Props = {
   collapsedCards: ReadonlySet<string>;
   onToggleColumn: (status: Status) => void;
   onToggleCard: (id: string) => void;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, focusPackages?: boolean) => void;
   onSave: (card: Card, changes: CardChanges) => Promise<Card>;
 };
 function PriorityBadge({ priority }: { priority: Card["priority"] }) {
@@ -133,6 +133,7 @@ function SortableCard({
   collapsed,
   reducedMotion,
   onOpen,
+  onEditPackages,
   onPriorityChange,
   onTagsChange,
   onStatusChange,
@@ -144,6 +145,7 @@ function SortableCard({
   collapsed: boolean;
   reducedMotion: boolean;
   onOpen: () => void;
+  onEditPackages: () => void;
   onPriorityChange: (priority: Card["priority"]) => void;
   onTagsChange: (tags: string[]) => void;
   onStatusChange: (status: Status) => void;
@@ -233,7 +235,7 @@ function SortableCard({
           <div className="npm-list">
             {card.npmPackages?.length ? card.npmPackages.map(name =>
               <NpmPackage key={name} name={name}/>
-            ) : <button className="npm-add" type="button" onClick={onOpen}>＋ 填寫 npm 套件名稱</button>}
+            ) : <button className="npm-add" type="button" onClick={onEditPackages}>＋ 填寫 npm 套件名稱</button>}
           </div>
         )}
       </div>
@@ -536,6 +538,7 @@ export function KanbanBoard({
                     collapsed={collapsedCards.has(card.repoId)}
                     reducedMotion={reducedMotion}
                     onOpen={() => onOpen(card.repoId)}
+                    onEditPackages={() => onOpen(card.repoId, true)}
                     onToggle={() => onToggleCard(card.repoId)}
                     onPriorityChange={(priority) => {
                       void onSave(card, { priority }).catch(() => {});

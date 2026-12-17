@@ -42,18 +42,21 @@ type CardView = (typeof cardViews)[number]["id"];
 
 export function Detail({
   card,
+  focusPackages = false,
   demo,
   saving,
   onClose,
   onSave,
 }: {
   card: Card;
+  focusPackages?: boolean;
   demo: boolean;
   saving: boolean;
   onClose: () => void;
   onSave: (changes: CardChanges) => Promise<Card>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const packageInput = useRef<HTMLInputElement>(null);
   const {
     documents,
     guide,
@@ -61,7 +64,7 @@ export function Detail({
     error: loadError,
     reload,
   } = useRepositoryDocuments(card, demo);
-  const [view, setView] = useState<CardView>("flow");
+  const [view, setView] = useState<CardView>(focusPackages ? "details" : "flow");
   const [error, setError] = useState("");
   const [selectedTab, setSelectedTab] = useState<string | null>(null);
   const [notes, setNotes] = useState(card.notes);
@@ -87,8 +90,9 @@ export function Detail({
   }
   useEffect(() => {
     dialog.current?.showModal();
+    if (focusPackages) packageInput.current?.focus();
     return () => dialog.current?.close();
-  }, []);
+  }, [focusPackages]);
   const projectError = guide.errors.find((error) =>
     error.startsWith("project.json "),
   );
@@ -428,7 +432,7 @@ export function Detail({
           />
           {(hasNpmTag(tags) || packageText) && <>
             <label htmlFor="npm-packages">npm 套件名稱</label>
-            <input className="mc-field" id="npm-packages" value={packageText}
+            <input ref={packageInput} className="mc-field" id="npm-packages" value={packageText}
               aria-describedby="npm-help" disabled={saving}
               placeholder="@scope/core, @scope/cli"
               onChange={(e) => {
