@@ -2,7 +2,7 @@
   const measurementId = document.currentScript?.dataset.measurementId;
   if (!measurementId || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
   const consent = document.createElement("script");
-  consent.src = "/mr-consent-0.1.3.js";
+  consent.src = "/mr-consent-0.1.5.js";
   consent.onload = () => window.MRConsent.mountSite("github-kanban", measurementId, startAnalytics);
   document.head.appendChild(consent);
 

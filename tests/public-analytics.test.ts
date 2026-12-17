@@ -19,7 +19,7 @@ function visit(url: string, doNotTrack = "0", referrer = "", accepted = true) {
       createElement: () => ({}),
       head: {
         appendChild(tag: { src: string; onload?: () => void }) {
-          if (tag.src === "/mr-consent-0.1.3.js") tag.onload?.();
+          if (tag.src === "/mr-consent-0.1.5.js") tag.onload?.();
           else tags.push(tag);
         },
       },
