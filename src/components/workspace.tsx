@@ -96,12 +96,15 @@ export function Workspace({
     () => new Set<Status>(["legacy"]),
   );
   const [collapsedCards, setCollapsedCards] = useState(() => new Set<string>());
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<{
+    id: string;
+    focusPackages: boolean;
+  } | null>(null);
   const [pending, setPending] = useState<Set<string>>(new Set());
   const pendingRef = useRef(new Set<string>());
   const started = useRef(false);
   const [lastSync, setLastSync] = useState("");
-  const selectedCard = cards.find((c) => c.repoId === selected) ?? null;
+  const selectedCard = cards.find((c) => c.repoId === selected?.id) ?? null;
   useEffect(() => {
     if (demo || started.current) return;
     started.current = true;
@@ -492,7 +495,9 @@ export function Workspace({
                       toggleCollapsed(current, id),
                     );
                   }}
-                  onOpen={setSelected}
+                  onOpen={(id, focusPackages = false) =>
+                    setSelected({ id, focusPackages })
+                  }
                   onSave={save}
                 />
                 <footer className="board-footer">
@@ -535,6 +540,7 @@ export function Workspace({
         <Detail
           key={selectedCard.repoId}
           card={selectedCard}
+          focusPackages={selected?.focusPackages}
           demo={demo}
           saving={pending.has(selectedCard.repoId)}
           onClose={() => setSelected(null)}
