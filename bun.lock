@@ -8,11 +8,11 @@
         "@dnd-kit/core": "6.3.1",
         "@dnd-kit/sortable": "10.0.0",
         "@dnd-kit/utilities": "3.2.2",
-        "@ntustray/web-authentication-component": "0.3.0",
+        "@ntustray/web-authentication-component": "0.4.0",
         "@vercel/functions": "3.11.0",
         "better-auth": "1.7.18",
         "lucide-react": "1.70.0",
-        "micro-cues": "https://codeload.github.com/ntustRay/micro-cues/tar.gz/6d575eb84a3906937a28043d9d2769fafa519b00",
+        "micro-cues": "0.1.5",
         "next": "16.4.5",
         "pg": "8.23.1",
         "react": "19.3.1",
@@ -160,7 +160,7 @@
 
     "@noble/hashes": ["@noble/hashes@2.4.0", "", {}, "sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA=="],
 
-    "@ntustray/web-authentication-component": ["@ntustray/web-authentication-component@0.3.0", "", { "peerDependencies": { "react": "^18.3.1 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-LE+myrpvST1GpQRZomQ3BDwQN5EZ+8U0iIjNZe/wTA+HX83OQwOPcvQO650L7HyYkpEY5Z15btjIwbosfx56Eg=="],
+    "@ntustray/web-authentication-component": ["@ntustray/web-authentication-component@0.4.0", "", { "peerDependencies": { "react": "^18.3.1 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-dyN+9/Bc4Zou8+inA4hNXBlhchxQFjP8JLizh/XtuRYXIf/ZRICOwZD6vlwA8hfwxtSY4zYfpkSAyAYucKG0wA=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 
@@ -358,7 +358,7 @@
 
     "merge-stream": ["merge-stream@2.0.0", "", {}, "sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w=="],
 
-    "micro-cues": ["micro-cues@https://codeload.github.com/ntustRay/micro-cues/tar.gz/6d575eb84a3906937a28043d9d2769fafa519b00", {}, "sha512-LGetilSEulhgGNj/GPrgxJycvjxNFoKTvT77M6T9LjsEgUtluSaR2kVtCBMQ8Txvv+g+6kPelJwnEVXMNkmMnQ=="],
+    "micro-cues": ["micro-cues@0.1.5", "", {}, "sha512-0UBSSktPAMqgOhpjxRKorhO3fDGVbPNMSvIJWK4UHqPHTw6qsByKPfT1GKsY5o6T4YhHld2h9PO1P1CzCP+3WQ=="],
 
     "micromark": ["micromark@4.0.3", "", { "dependencies": { "@types/debug": "^4.0.0", "debug": "^4.0.0", "decode-named-character-reference": "^1.0.0", "devlop": "^1.0.0", "micromark-core-commonmark": "^2.0.0", "micromark-factory-space": "^2.0.0", "micromark-util-character": "^2.0.0", "micromark-util-chunked": "^2.0.0", "micromark-util-combine-extensions": "^2.0.0", "micromark-util-decode-numeric-character-reference": "^2.0.0", "micromark-util-edit-map": "^1.0.0", "micromark-util-encode": "^2.0.0", "micromark-util-normalize-identifier": "^2.0.0", "micromark-util-resolve-all": "^2.0.0", "micromark-util-sanitize-uri": "^2.0.0", "micromark-util-subtokenize": "^2.0.0", "micromark-util-symbol": "^2.0.0", "micromark-util-types": "^2.0.0" } }, "sha512-oGYfQzHSG5dOMovQcJ3fyTmZlWAWpi0XA0sJwJs+i6OT88o1+Jtw/8z0CmdowSLxGhhFK89rQ/oXph/wN02PNw=="],
 
